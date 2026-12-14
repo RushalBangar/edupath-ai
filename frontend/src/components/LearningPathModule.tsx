@@ -1,0 +1,173 @@
+"use client";
+
+import React, { useState } from "react";
+import { BookOpen, Clock, CheckCircle2 } from "lucide-react";
+import { apiPost } from "@/lib/api";
+
+interface RoadmapStep {
+  week: number;
+  focus_skill: string;
+  module_title: string;
+  platform: string;
+  estimated_hours: string;
+  milestone: string;
+}
+
+interface LearningPathResult {
+  target_role: string;
+  already_mastered: string[];
+  skills_to_learn: string[];
+  total_estimated_hours: number;
+  estimated_completion_weeks: number;
+  roadmap: RoadmapStep[];
+}
+
+export default function LearningPathModule({ roles }: { roles: string[] }) {
+  const [targetRole, setTargetRole] = useState("AI / ML Engineer");
+  const [currentSkills, setCurrentSkills] = useState("python, sql, git");
+  const [hoursPerWeek, setHoursPerWeek] = useState(12);
+  const [plan, setPlan] = useState<LearningPathResult | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleGenerate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const data = await apiPost<LearningPathResult>("/api/learning-path/generate", {
+        target_role: targetRole,
+        current_skills: currentSkills
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        hours_per_week: hoursPerWeek,
+      });
+      setPlan(data);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <div className="rounded-xl bg-amber-100 p-2.5 text-amber-700">
+          <BookOpen className="h-6 w-6" />
+        </div>
+        <div>
+          <h2 className="text-xl font-bold text-slate-900">
+            Personalized Learning Path Generator
+          </h2>
+          <p className="text-sm text-slate-500">
+            Dynamic skill-gap curriculum tailored to your target career and weekly study capacity.
+          </p>
+        </div>
+      </div>
+
+      <form
+        onSubmit={handleGenerate}
+        className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-4"
+      >
+        <div>
+          <label className="block text-xs font-semibold text-slate-600">Target Career</label>
+          <select
+            value={targetRole}
+            onChange={(e) => setTargetRole(e.target.value)}
+            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+          >
+            {roles.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="md:col-span-2">
+          <label className="block text-xs font-semibold text-slate-600">
+            Skills You Already Have (comma-separated)
+          </label>
+          <input
+            type="text"
+            value={currentSkills}
+            onChange={(e) => setCurrentSkills(e.target.value)}
+            className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+        </div>
+
+        <div className="flex flex-col justify-between">
+          <label className="flex justify-between text-xs font-semibold text-slate-600">
+            <span>Weekly Study Time</span>
+            <span className="text-indigo-600">{hoursPerWeek} hrs/wk</span>
+          </label>
+          <div className="flex items-center gap-2 mt-1.5">
+            <input
+              type="range"
+              min="4"
+              max="35"
+              value={hoursPerWeek}
+              onChange={(e) => setHoursPerWeek(Number(e.target.value))}
+              className="w-full accent-indigo-600"
+            />
+            <button
+              type="submit"
+              disabled={loading}
+              className="shrink-0 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 cursor-pointer"
+            >
+              {loading ? "..." : "Generate"}
+            </button>
+          </div>
+        </div>
+      </form>
+
+      {plan && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="flex items-center gap-2 text-sm">
+              <Clock className="h-4 w-4 text-indigo-600" />
+              <span>
+                Total Effort: <strong>{plan.total_estimated_hours} hrs</strong> (approx.{" "}
+                <strong>{plan.estimated_completion_weeks} weeks</strong>)
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5 text-xs">
+              {plan.already_mastered.map((s) => (
+                <span
+                  key={s}
+                  className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 font-medium text-emerald-800"
+                >
+                  <CheckCircle2 className="h-3 w-3" /> {s}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {plan.roadmap.map((step) => (
+              <div
+                key={step.week}
+                className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700">
+                      Week {step.week}
+                    </span>
+                    <span className="text-xs font-medium text-slate-500">
+                      {step.estimated_hours}
+                    </span>
+                  </div>
+                  <h4 className="mt-3 font-bold text-slate-900">{step.focus_skill}</h4>
+                  <p className="mt-1 text-xs font-medium text-indigo-600">{step.module_title}</p>
+                  <p className="text-[11px] text-slate-400">{step.platform}</p>
+                </div>
+                <p className="mt-4 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-600">
+                  <strong>Milestone:</strong> {step.milestone}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

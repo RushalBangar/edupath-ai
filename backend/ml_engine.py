@@ -1,0 +1,650 @@
+"""
+EduPathAI Machine Learning & Intelligence Engine.
+
+Generates reproducible educational datasets, trains scikit-learn models for
+Student Performance Prediction and Career Recommendation, and provides
+NLP/heuristic intelligence for Resume Analysis, Admissions, Learning Paths,
+and Interview Preparation.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics import accuracy_score, mean_absolute_error, r2_score
+from sklearn.metrics.pairwise import cosine_similarity
+from sklearn.model_selection import train_test_split
+
+DATA_DIR = Path(__file__).parent / "data"
+
+CAREER_PROFILES: dict[str, dict[str, Any]] = {
+    "AI / ML Engineer": {
+        "skills": [
+            "python", "pytorch", "tensorflow", "scikit-learn", "machine learning",
+            "deep learning", "nlp", "transformers", "docker", "mlops", "sql", "git",
+        ],
+        "interests": ["artificial intelligence", "research", "models", "automation", "neural networks"],
+        "avg_salary": "$135,000 - $185,000",
+        "demand_growth": "+36% (5-yr)",
+        "description": "Designs, trains, and deploys production machine learning and LLM systems.",
+    },
+    "Full-Stack Developer": {
+        "skills": [
+            "typescript", "javascript", "react", "next.js", "node.js", "python",
+            "fastapi", "postgresql", "rest api", "docker", "tailwind", "git",
+        ],
+        "interests": ["web development", "product building", "ui", "apis", "software engineering"],
+        "avg_salary": "$110,000 - $155,000",
+        "demand_growth": "+25% (5-yr)",
+        "description": "Builds end-to-end scalable web applications across frontend, backend, and databases.",
+    },
+    "Data Scientist": {
+        "skills": [
+            "python", "r", "sql", "pandas", "numpy", "statistics", "scikit-learn",
+            "data visualization", "tableau", "a/b testing", "feature engineering",
+        ],
+        "interests": ["analytics", "statistics", "storytelling", "business insights", "experimentation"],
+        "avg_salary": "$120,000 - $165,000",
+        "demand_growth": "+31% (5-yr)",
+        "description": "Extracts actionable insights and predictive models from complex organizational data.",
+    },
+    "Cloud & DevOps Engineer": {
+        "skills": [
+            "aws", "gcp", "docker", "kubernetes", "terraform", "ci/cd",
+            "linux", "bash", "python", "prometheus", "networking", "security",
+        ],
+        "interests": ["infrastructure", "cloud", "reliability", "automation", "scalability"],
+        "avg_salary": "$125,000 - $170,000",
+        "demand_growth": "+28% (5-yr)",
+        "description": "Architects resilient cloud infrastructure, CI/CD pipelines, and observability systems.",
+    },
+    "Cybersecurity Analyst": {
+        "skills": [
+            "network security", "linux", "python", "siem", "penetration testing",
+            "cryptography", "cloud security", "incident response", "owasp", "firewalls",
+        ],
+        "interests": ["security", "ethical hacking", "defense", "risk", "forensics"],
+        "avg_salary": "$108,000 - $150,000",
+        "demand_growth": "+32% (5-yr)",
+        "description": "Protects applications, networks, and cloud workloads from emerging cyber threats.",
+    },
+    "Product Manager (Tech)": {
+        "skills": [
+            "product strategy", "roadmapping", "sql", "a/b testing", "user research",
+            "agile", "jira", "analytics", "wireframing", "stakeholder management",
+        ],
+        "interests": ["leadership", "strategy", "users", "business", "innovation"],
+        "avg_salary": "$125,000 - $175,000",
+        "demand_growth": "+19% (5-yr)",
+        "description": "Defines product vision, prioritizes roadmaps, and aligns engineering with user value.",
+    },
+    "UI / UX Engineer": {
+        "skills": [
+            "figma", "react", "typescript", "css", "tailwind", "accessibility",
+            "design systems", "prototyping", "user testing", "html",
+        ],
+        "interests": ["design", "user experience", "frontend", "visuals", "accessibility"],
+        "avg_salary": "$102,000 - $145,000",
+        "demand_growth": "+21% (5-yr)",
+        "description": "Bridges human-centered design and frontend engineering for intuitive interfaces.",
+    },
+    "Quantitative / FinTech Analyst": {
+        "skills": [
+            "python", "sql", "statistics", "financial modeling", "excel",
+            "time series", "pandas", "risk analysis", "econometrics", "machine learning",
+        ],
+        "interests": ["finance", "markets", "quantitative", "risk", "economics"],
+        "avg_salary": "$118,000 - $168,000",
+        "demand_growth": "+22% (5-yr)",
+        "description": "Applies statistical modeling and software engineering to financial data and risk.",
+    },
+}
+
+ACTION_VERBS = {
+    "architected", "automated", "built", "created", "delivered", "designed",
+    "developed", "engineered", "enhanced", "executed", "implemented", "improved",
+    "launched", "led", "migrated", "optimized", "reduced", "scaled", "shipped",
+    "spearheaded", "streamlined", "trained",
+}
+
+SKILL_RESOURCES: dict[str, dict[str, str]] = {
+    "python": {"title": "Python for Data Science & Engineering", "platform": "Coursera / Official Docs", "hours": "18h"},
+    "pytorch": {"title": "Deep Learning with PyTorch", "platform": "PyTorch Tutorials", "hours": "24h"},
+    "tensorflow": {"title": "TensorFlow Developer Specialization", "platform": "DeepLearning.AI", "hours": "22h"},
+    "scikit-learn": {"title": "Applied Machine Learning with scikit-learn", "platform": "scikit-learn User Guide", "hours": "16h"},
+    "machine learning": {"title": "Machine Learning Specialization", "platform": "Stanford / DeepLearning.AI", "hours": "30h"},
+    "deep learning": {"title": "Neural Networks & Deep Learning", "platform": "fast.ai", "hours": "28h"},
+    "nlp": {"title": "Natural Language Processing with Transformers", "platform": "Hugging Face Course", "hours": "20h"},
+    "transformers": {"title": "LLM & Transformer Architectures", "platform": "Hugging Face", "hours": "18h"},
+    "docker": {"title": "Docker & Containerization Mastery", "platform": "Docker Labs", "hours": "12h"},
+    "mlops": {"title": "MLOps Fundamentals & Model Serving", "platform": "Made With ML", "hours": "20h"},
+    "typescript": {"title": "TypeScript Deep Dive", "platform": "TypeScript Handbook", "hours": "14h"},
+    "react": {"title": "Modern React & Hooks", "platform": "react.dev", "hours": "20h"},
+    "next.js": {"title": "Next.js App Router Full-Stack", "platform": "Next.js Learn", "hours": "16h"},
+    "node.js": {"title": "Node.js Backend Architecture", "platform": "Node.js Docs", "hours": "16h"},
+    "fastapi": {"title": "FastAPI High-Performance APIs", "platform": "FastAPI Docs", "hours": "10h"},
+    "postgresql": {"title": "PostgreSQL & Query Optimization", "platform": "PostgreSQL Tutorial", "hours": "14h"},
+    "sql": {"title": "Advanced SQL & Analytics", "platform": "Mode SQL Tutorial", "hours": "12h"},
+    "kubernetes": {"title": "Kubernetes for Developers", "platform": "Kubernetes.io", "hours": "22h"},
+    "aws": {"title": "AWS Cloud Practitioner & Solutions", "platform": "AWS Skill Builder", "hours": "24h"},
+    "gcp": {"title": "Google Cloud & Cloud Run", "platform": "Google Cloud Skills Boost", "hours": "18h"},
+    "statistics": {"title": "Probability & Statistics for Data Science", "platform": "Khan Academy / StatQuest", "hours": "20h"},
+    "data visualization": {"title": "Data Storytelling & Visualization", "platform": "Observable / Storytelling with Data", "hours": "12h"},
+    "figma": {"title": "Design Systems in Figma", "platform": "Figma Learn", "hours": "14h"},
+    "network security": {"title": "Network Security Fundamentals", "platform": "TryHackMe / Cisco", "hours": "20h"},
+    "product strategy": {"title": "Product Strategy & Discovery", "platform": "Reforge / SVPG", "hours": "16h"},
+}
+
+
+def ensure_datasets() -> None:
+    """Generate reproducible datasets on first run if missing."""
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    rng = np.random.default_rng(42)
+
+    perf_path = DATA_DIR / "student_performance_dataset.csv"
+    if not perf_path.exists():
+        n = 1000
+        attendance = np.clip(rng.normal(82, 12, n), 40, 100)
+        study_hours = np.clip(rng.normal(15, 6, n), 2, 35)
+        prev_gpa = np.clip(rng.normal(3.1, 0.55, n), 1.5, 4.0)
+        assignment_completion = np.clip(attendance * 0.65 + rng.normal(30, 10, n), 30, 100)
+        quiz_avg = np.clip(prev_gpa * 18 + study_hours * 0.7 + rng.normal(10, 7, n), 35, 100)
+        tutoring = rng.integers(0, 6, n)
+
+        raw_score = (
+            0.28 * attendance
+            + 0.75 * study_hours
+            + 8.5 * prev_gpa
+            + 0.22 * assignment_completion
+            + 0.25 * quiz_avg
+            + 1.1 * tutoring
+            - 12.0
+            + rng.normal(0, 3.2, n)
+        )
+        final_score = np.clip(np.round(raw_score, 1), 32.0, 99.5)
+        risk_level = np.where(
+            final_score < 60, "High", np.where(final_score < 76, "Medium", "Low")
+        )
+
+        df_perf = pd.DataFrame({
+            "attendance_rate": np.round(attendance, 1),
+            "study_hours_per_week": np.round(study_hours, 1),
+            "previous_gpa": np.round(prev_gpa, 2),
+            "assignment_completion": np.round(assignment_completion, 1),
+            "quiz_avg": np.round(quiz_avg, 1),
+            "tutoring_sessions": tutoring,
+            "final_score": final_score,
+            "risk_level": risk_level,
+        })
+        df_perf.to_csv(perf_path, index=False)
+
+    career_path = DATA_DIR / "career_dataset.csv"
+    if not career_path.exists():
+        rows = []
+        careers = list(CAREER_PROFILES.keys())
+        for _ in range(640):
+            career = careers[int(rng.integers(0, len(careers)))]
+            profile = CAREER_PROFILES[career]
+            chosen_skills = rng.choice(profile["skills"], size=min(5, len(profile["skills"])), replace=False)
+            chosen_interests = rng.choice(profile["interests"], size=2, replace=False)
+            math_score = int(np.clip(rng.normal(82 if "AI" in career or "Data" in career or "Quant" in career else 72, 10), 45, 100))
+            coding_score = int(np.clip(rng.normal(85 if "Developer" in career or "AI" in career or "Cloud" in career else 65, 11), 40, 100))
+            comm_score = int(np.clip(rng.normal(86 if "Product" in career or "UI" in career else 73, 10), 45, 100))
+            gpa = round(float(np.clip(rng.normal(3.35, 0.4), 2.0, 4.0)), 2)
+            rows.append({
+                "skills_text": ", ".join(chosen_skills),
+                "interests_text": ", ".join(chosen_interests),
+                "math_score": math_score,
+                "coding_score": coding_score,
+                "communication_score": comm_score,
+                "gpa": gpa,
+                "career_track": career,
+            })
+        pd.DataFrame(rows).to_csv(career_path, index=False)
+
+    cohort_path = DATA_DIR / "students_cohort.json"
+    if not cohort_path.exists():
+        sample_cohort = [
+            {"id": "STU-1001", "name": "Aarav Sharma", "program": "B.Tech Computer Science", "semester": 6, "gpa": 3.78, "attendance": 92, "study_hours": 20, "risk": "Low", "target_career": "AI / ML Engineer"},
+            {"id": "STU-1002", "name": "Maya Lin", "program": "B.S. Data Science", "semester": 4, "gpa": 3.55, "attendance": 88, "study_hours": 17, "risk": "Low", "target_career": "Data Scientist"},
+            {"id": "STU-1003", "name": "Liam O'Connor", "program": "B.Tech Software Engineering", "semester": 5, "gpa": 2.65, "attendance": 66, "study_hours": 9, "risk": "High", "target_career": "Full-Stack Developer"},
+            {"id": "STU-1004", "name": "Priya Nair", "program": "M.S. Artificial Intelligence", "semester": 2, "gpa": 3.89, "attendance": 95, "study_hours": 24, "risk": "Low", "target_career": "AI / ML Engineer"},
+            {"id": "STU-1005", "name": "Sofia Martinez", "program": "B.S. Information Security", "semester": 6, "gpa": 3.12, "attendance": 77, "study_hours": 13, "risk": "Medium", "target_career": "Cybersecurity Analyst"},
+            {"id": "STU-1006", "name": "Ethan Brooks", "program": "B.Des Interaction Design", "semester": 4, "gpa": 3.42, "attendance": 85, "study_hours": 15, "risk": "Low", "target_career": "UI / UX Engineer"},
+            {"id": "STU-1007", "name": "Zara Patel", "program": "MBA Tech Management", "semester": 3, "gpa": 2.95, "attendance": 72, "study_hours": 11, "risk": "Medium", "target_career": "Product Manager (Tech)"},
+            {"id": "STU-1008", "name": "Noah Kim", "program": "B.Tech Cloud Computing", "semester": 7, "gpa": 2.48, "attendance": 61, "study_hours": 8, "risk": "High", "target_career": "Cloud & DevOps Engineer"},
+        ]
+        cohort_path.write_text(json.dumps(sample_cohort, indent=2), encoding="utf-8")
+
+    programs_path = DATA_DIR / "admissions_programs.json"
+    if not programs_path.exists():
+        programs = [
+            {
+                "id": "ms-ai",
+                "name": "M.S. in Artificial Intelligence",
+                "university": "TechBridge Institute of Technology",
+                "min_gpa": 3.2,
+                "min_test_score": 310,
+                "acceptance_rate": 0.24,
+                "required_skills": ["python", "linear algebra", "machine learning", "statistics"],
+                "tuition": "$38,000 / yr",
+            },
+            {
+                "id": "ms-ds",
+                "name": "M.S. in Data Science & Analytics",
+                "university": "Pacific State University",
+                "min_gpa": 3.0,
+                "min_test_score": 302,
+                "acceptance_rate": 0.34,
+                "required_skills": ["python", "sql", "statistics", "data visualization"],
+                "tuition": "$32,000 / yr",
+            },
+            {
+                "id": "btech-cs",
+                "name": "B.Tech in Computer Science (Honors)",
+                "university": "National Innovation University",
+                "min_gpa": 2.8,
+                "min_test_score": 285,
+                "acceptance_rate": 0.42,
+                "required_skills": ["programming", "algorithms", "mathematics"],
+                "tuition": "$18,500 / yr",
+            },
+            {
+                "id": "ms-cyber",
+                "name": "M.S. in Cybersecurity & Cloud Systems",
+                "university": "Vanguard Polytech",
+                "min_gpa": 2.9,
+                "min_test_score": 295,
+                "acceptance_rate": 0.38,
+                "required_skills": ["networking", "linux", "security", "python"],
+                "tuition": "$34,500 / yr",
+            },
+            {
+                "id": "mba-tech",
+                "name": "MBA in Technology & Product Leadership",
+                "university": "Summit School of Management",
+                "min_gpa": 3.1,
+                "min_test_score": 305,
+                "acceptance_rate": 0.29,
+                "required_skills": ["product strategy", "analytics", "communication", "leadership"],
+                "tuition": "$42,000 / yr",
+            },
+        ]
+        programs_path.write_text(json.dumps(programs, indent=2), encoding="utf-8")
+
+
+class MLEngine:
+    """Singleton ML engine holding trained scikit-learn models and datasets."""
+
+    def __init__(self) -> None:
+        ensure_datasets()
+        self.perf_features = [
+            "attendance_rate",
+            "study_hours_per_week",
+            "previous_gpa",
+            "assignment_completion",
+            "quiz_avg",
+            "tutoring_sessions",
+        ]
+        self._train_performance_models()
+        self._train_career_model()
+
+    def _train_performance_models(self) -> None:
+        df = pd.read_csv(DATA_DIR / "student_performance_dataset.csv")
+        X = df[self.perf_features]
+        y_reg = df["final_score"]
+        y_cls = df["risk_level"]
+
+        X_train, X_test, y_reg_train, y_reg_test, y_cls_train, y_cls_test = train_test_split(
+            X, y_reg, y_cls, test_size=0.2, random_state=42
+        )
+
+        self.perf_reg = RandomForestRegressor(n_estimators=120, max_depth=10, random_state=42)
+        self.perf_reg.fit(X_train, y_reg_train)
+        reg_preds = self.perf_reg.predict(X_test)
+
+        self.perf_cls = RandomForestClassifier(n_estimators=120, max_depth=10, random_state=42)
+        self.perf_cls.fit(X_train, y_cls_train)
+        cls_preds = self.perf_cls.predict(X_test)
+
+        self.perf_metrics = {
+            "dataset_rows": len(df),
+            "r2_score": round(float(r2_score(y_reg_test, reg_preds)), 4),
+            "mae": round(float(mean_absolute_error(y_reg_test, reg_preds)), 2),
+            "risk_accuracy": round(float(accuracy_score(y_cls_test, cls_preds)), 4),
+            "feature_importances": {
+                feat: round(float(imp), 4)
+                for feat, imp in zip(self.perf_features, self.perf_reg.feature_importances_)
+            },
+        }
+
+    def _train_career_model(self) -> None:
+        df = pd.read_csv(DATA_DIR / "career_dataset.csv")
+        df["combined_text"] = df["skills_text"] + " " + df["interests_text"]
+        self.career_tfidf = TfidfVectorizer(ngram_range=(1, 2), max_features=300)
+        X_text = self.career_tfidf.fit_transform(df["combined_text"]).toarray()
+        X_num = df[["math_score", "coding_score", "communication_score", "gpa"]].values
+        X = np.hstack([X_text, X_num])
+        y = df["career_track"]
+
+        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+        self.career_cls = RandomForestClassifier(n_estimators=150, random_state=42)
+        self.career_cls.fit(X_train, y_train)
+        preds = self.career_cls.predict(X_test)
+
+        self.career_metrics = {
+            "dataset_rows": len(df),
+            "accuracy": round(float(accuracy_score(y_test, preds)), 4),
+            "num_tracks": len(CAREER_PROFILES),
+        }
+
+    def predict_performance(self, payload: dict[str, float]) -> dict[str, Any]:
+        row = pd.DataFrame([{k: payload[k] for k in self.perf_features}])
+        predicted_score = float(np.clip(self.perf_reg.predict(row)[0], 0, 100))
+        predicted_gpa = round(float(np.clip((predicted_score / 100.0) * 4.0, 1.0, 4.0)), 2)
+        risk_probs = self.perf_cls.predict_proba(row)[0]
+        classes = list(self.perf_cls.classes_)
+        risk_level = classes[int(np.argmax(risk_probs))]
+
+        recommendations = []
+        if payload["attendance_rate"] < 80:
+            recommendations.append("Increase class attendance above 85% to recover ~4–6 score points.")
+        if payload["study_hours_per_week"] < 14:
+            recommendations.append("Add 4–6 structured study hours per week using spaced repetition.")
+        if payload["assignment_completion"] < 85:
+            recommendations.append("Prioritize on-time assignment submissions; this strongly drives final grades.")
+        if payload["quiz_avg"] < 75:
+            recommendations.append("Schedule 1–2 weekly tutoring or practice quiz sessions on weak topics.")
+        if not recommendations:
+            recommendations.append("Strong academic trajectory! Maintain current study cadence and explore honors projects.")
+
+        return {
+            "predicted_score": round(predicted_score, 1),
+            "predicted_gpa": predicted_gpa,
+            "risk_level": risk_level,
+            "risk_probabilities": {c: round(float(p), 3) for c, p in zip(classes, risk_probs)},
+            "recommendations": recommendations,
+            "feature_importances": self.perf_metrics["feature_importances"],
+        }
+
+    def recommend_careers(
+        self,
+        skills: list[str],
+        interests: list[str],
+        math_score: float,
+        coding_score: float,
+        communication_score: float,
+        gpa: float,
+    ) -> list[dict[str, Any]]:
+        combined = ", ".join(skills + interests)
+        vec_text = self.career_tfidf.transform([combined]).toarray()
+        vec_num = np.array([[math_score, coding_score, communication_score, gpa]])
+        X_in = np.hstack([vec_text, vec_num])
+
+        probs = self.career_cls.predict_proba(X_in)[0]
+        classes = list(self.career_cls.classes_)
+        user_skills_lower = {s.strip().lower() for s in skills if s.strip()}
+
+        # Blend RF probability with direct skill overlap cosine similarity
+        results = []
+        for idx, track in enumerate(classes):
+            prof = CAREER_PROFILES[track]
+            req_skills = set(prof["skills"])
+            matched = sorted(user_skills_lower & req_skills)
+            missing = sorted(req_skills - user_skills_lower)
+            overlap_ratio = len(matched) / max(len(req_skills), 1)
+            fit_score = round(min(98.0, (0.62 * probs[idx] + 0.38 * overlap_ratio) * 100 + 18), 1)
+
+            results.append({
+                "career_track": track,
+                "fit_score": fit_score,
+                "ml_probability": round(float(probs[idx]), 3),
+                "matched_skills": matched,
+                "missing_skills": missing[:6],
+                "avg_salary": prof["avg_salary"],
+                "demand_growth": prof["demand_growth"],
+                "description": prof["description"],
+            })
+
+        results.sort(key=lambda x: x["fit_score"], reverse=True)
+        return results[:4]
+
+    def analyze_resume(self, resume_text: str, target_role: str) -> dict[str, Any]:
+        text_lower = resume_text.lower()
+        words = re.findall(r"[a-zA-Z0-9+#./-]+", text_lower)
+        word_count = len(words)
+
+        role_info = CAREER_PROFILES.get(target_role, CAREER_PROFILES["AI / ML Engineer"])
+        target_skills = role_info["skills"]
+
+        matched_skills = [s for s in target_skills if re.search(rf"\b{re.escape(s)}\b", text_lower)]
+        missing_skills = [s for s in target_skills if s not in matched_skills]
+
+        # TF-IDF similarity between resume and ideal role profile
+        ideal_doc = " ".join(target_skills + role_info["interests"])
+        tfidf = TfidfVectorizer()
+        mat = tfidf.fit_transform([resume_text, ideal_doc])
+        semantic_sim = float(cosine_similarity(mat[0:1], mat[1:2])[0][0])
+
+        # Structural & impact checks
+        sections_found = {
+            "Summary / Objective": any(k in text_lower for k in ["summary", "objective", "profile"]),
+            "Education": any(k in text_lower for k in ["education", "university", "b.tech", "b.s.", "m.s.", "degree"]),
+            "Experience / Internships": any(k in text_lower for k in ["experience", "intern", "engineer", "developer", "work"]),
+            "Projects": "project" in text_lower,
+            "Skills": "skill" in text_lower,
+        }
+        section_score = sum(sections_found.values()) / len(sections_found)
+
+        quantified_metrics = len(re.findall(r"\b\d+(?:\.\d+)?%|\$\d+|\b\d+\+?\s*(?:users|students|requests|ms|x)\b", text_lower))
+        action_verbs_used = sorted({w for w in words if w in ACTION_VERBS})
+
+        skill_score = len(matched_skills) / max(len(target_skills), 1)
+        impact_score = min(1.0, (quantified_metrics * 0.15) + (len(action_verbs_used) * 0.08))
+        ats_score = round(
+            min(98.0, (0.40 * skill_score + 0.25 * section_score + 0.20 * impact_score + 0.15 * min(1.0, semantic_sim * 2.5)) * 100),
+            1,
+        )
+
+        suggestions = []
+        if missing_skills:
+            suggestions.append(f"Add missing high-impact keywords for {target_role}: {', '.join(missing_skills[:5])}.")
+        if quantified_metrics < 2:
+            suggestions.append("Quantify achievements with numbers (e.g., 'Improved accuracy by 14%' or 'Reduced latency by 35%').")
+        if len(action_verbs_used) < 4:
+            suggestions.append("Start bullet points with strong action verbs such as Architected, Engineered, Optimized, or Delivered.")
+        for sec, present in sections_found.items():
+            if not present:
+                suggestions.append(f"Include a dedicated '{sec}' section for cleaner ATS parsing.")
+        if word_count < 150:
+            suggestions.append("Expand project descriptions with architecture, tools, and measurable outcomes (aim for 300–600 words).")
+
+        return {
+            "target_role": target_role,
+            "ats_score": ats_score,
+            "word_count": word_count,
+            "semantic_match_pct": round(min(99.0, semantic_sim * 220), 1),
+            "matched_skills": matched_skills,
+            "missing_skills": missing_skills,
+            "sections_found": sections_found,
+            "quantified_metrics_count": quantified_metrics,
+            "action_verbs_used": action_verbs_used[:10],
+            "suggestions": suggestions or ["Excellent resume alignment! Ready for technical recruiter and ATS screening."],
+        }
+
+    def generate_learning_path(
+        self, target_role: str, current_skills: list[str], hours_per_week: int
+    ) -> dict[str, Any]:
+        role_info = CAREER_PROFILES.get(target_role, CAREER_PROFILES["AI / ML Engineer"])
+        current_set = {s.strip().lower() for s in current_skills if s.strip()}
+        missing = [s for s in role_info["skills"] if s not in current_set]
+        if not missing:
+            missing = role_info["skills"][:4]
+
+        weeks = []
+        for i, skill in enumerate(missing[:6], start=1):
+            res = SKILL_RESOURCES.get(
+                skill,
+                {"title": f"Applied {skill.title()} Foundations", "platform": "Coursera / Official Docs", "hours": "14h"},
+            )
+            weeks.append({
+                "week": i,
+                "focus_skill": skill.title(),
+                "module_title": res["title"],
+                "platform": res["platform"],
+                "estimated_hours": res["hours"],
+                "milestone": f"Build and push a mini-project demonstrating {skill.title()} in a GitHub portfolio.",
+            })
+
+        total_hours = sum(int(w["estimated_hours"].replace("h", "")) for w in weeks)
+        estimated_weeks = max(len(weeks), math.ceil(total_hours / max(hours_per_week, 1)))
+
+        return {
+            "target_role": target_role,
+            "already_mastered": sorted(current_set & set(role_info["skills"])),
+            "skills_to_learn": [s.title() for s in missing[:6]],
+            "total_estimated_hours": total_hours,
+            "estimated_completion_weeks": estimated_weeks,
+            "roadmap": weeks,
+        }
+
+    def evaluate_admission(
+        self, gpa: float, test_score: int, skills: list[str], essays_strength: int, extracurriculars: int
+    ) -> list[dict[str, Any]]:
+        programs = json.loads((DATA_DIR / "admissions_programs.json").read_text(encoding="utf-8"))
+        user_skills = {s.strip().lower() for s in skills if s.strip()}
+        evaluated = []
+
+        for prog in programs:
+            gpa_delta = (gpa - prog["min_gpa"]) * 1.8
+            test_delta = (test_score - prog["min_test_score"]) / 20.0
+            req = set(prog["required_skills"])
+            skill_overlap = len(user_skills & req) / max(len(req), 1)
+            bonus = (essays_strength - 3) * 0.25 + (extracurriculars - 3) * 0.15 + skill_overlap * 1.1
+            logit = -0.2 + gpa_delta + test_delta + bonus + math.log(prog["acceptance_rate"] / (1 - prog["acceptance_rate"])) * 0.4
+            prob = 1.0 / (1.0 + math.exp(-logit))
+            prob_pct = round(min(96.0, max(6.0, prob * 100)), 1)
+
+            tier = "Safe" if prob_pct >= 70 else ("Target" if prob_pct >= 42 else "Reach")
+            missing_reqs = sorted(req - user_skills)
+
+            evaluated.append({
+                "program_id": prog["id"],
+                "program_name": prog["name"],
+                "university": prog["university"],
+                "tuition": prog["tuition"],
+                "admission_probability": prob_pct,
+                "tier": tier,
+                "missing_prerequisites": missing_reqs,
+                "action_item": (
+                    f"Strengthen prerequisites ({', '.join(missing_reqs)}) and tailor SOP."
+                    if missing_reqs
+                    else "Strong fit! Submit early action application with faculty alignment in SOP."
+                ),
+            })
+
+        evaluated.sort(key=lambda x: x["admission_probability"], reverse=True)
+        return evaluated
+
+    def get_interview_questions(self, role: str) -> list[dict[str, Any]]:
+        bank: dict[str, list[dict[str, Any]]] = {
+            "AI / ML Engineer": [
+                {
+                    "id": "aiml-1",
+                    "type": "Technical",
+                    "question": "How do you diagnose and fix high variance (overfitting) in a tree-based or neural network model?",
+                    "key_concepts": ["regularization", "cross-validation", "dropout", "early stopping", "more data", "pruning", "hyperparameter"],
+                },
+                {
+                    "id": "aiml-2",
+                    "type": "System Design",
+                    "question": "How would you design a low-latency RAG pipeline for 1M academic documents?",
+                    "key_concepts": ["chunking", "embeddings", "vector database", "reranking", "caching", "latency", "evaluation"],
+                },
+                {
+                    "id": "aiml-3",
+                    "type": "Behavioral",
+                    "question": "Describe a time an ML model underperformed in production and how you resolved it.",
+                    "key_concepts": ["data drift", "monitoring", "root cause", "metrics", "retraining", "impact", "stakeholder"],
+                },
+            ],
+            "Full-Stack Developer": [
+                {
+                    "id": "fs-1",
+                    "type": "Technical",
+                    "question": "Explain how you optimize a slow React/Next.js dashboard backed by a PostgreSQL API.",
+                    "key_concepts": ["indexing", "caching", "pagination", "memoization", "ssr", "n+1", "bundle"],
+                },
+                {
+                    "id": "fs-2",
+                    "type": "System Design",
+                    "question": "How would you design authentication and role-based access control for a multi-tenant education platform?",
+                    "key_concepts": ["jwt", "oauth", "rbac", "middleware", "refresh token", "encryption", "session"],
+                },
+                {
+                    "id": "fs-3",
+                    "type": "Behavioral",
+                    "question": "Tell me about a challenging bug you debugged across frontend and backend.",
+                    "key_concepts": ["logs", "reproduce", "network", "root cause", "fix", "tests", "learned"],
+                },
+            ],
+            "Data Scientist": [
+                {
+                    "id": "ds-1",
+                    "type": "Technical",
+                    "question": "When would you choose precision-recall AUC over ROC AUC, and how do you handle class imbalance?",
+                    "key_concepts": ["imbalanced", "false positives", "smote", "class weights", "threshold", "precision", "recall"],
+                },
+                {
+                    "id": "ds-2",
+                    "type": "Experimentation",
+                    "question": "How do you design and analyze an A/B test for a new student recommendation feature?",
+                    "key_concepts": ["hypothesis", "sample size", "power", "randomization", "p-value", "guardrail", "novelty"],
+                },
+            ],
+        }
+        return bank.get(role, bank["AI / ML Engineer"])
+
+    def evaluate_interview_answer(
+        self, role: str, question_id: str, answer_text: str
+    ) -> dict[str, Any]:
+        questions = self.get_interview_questions(role)
+        q_obj = next((q for q in questions if q["id"] == question_id), questions[0])
+        ans_lower = answer_text.lower()
+        words = ans_lower.split()
+
+        covered = [kw for kw in q_obj["key_concepts"] if kw in ans_lower]
+        missing = [kw for kw in q_obj["key_concepts"] if kw not in ans_lower]
+
+        concept_score = len(covered) / max(len(q_obj["key_concepts"]), 1)
+        depth_score = min(1.0, len(words) / 70.0)
+        structure_bonus = 0.12 if any(k in ans_lower for k in ["first", "second", "for example", "result", "impact", "because"]) else 0.0
+        overall = round(min(10.0, (0.60 * concept_score + 0.28 * depth_score + structure_bonus) * 10), 1)
+
+        feedback = []
+        if covered:
+            feedback.append(f"Good coverage of key concepts: {', '.join(covered)}.")
+        if missing:
+            feedback.append(f"Consider incorporating: {', '.join(missing[:4])}.")
+        if len(words) < 35:
+            feedback.append("Elaborate with a concrete example or trade-off to strengthen depth.")
+
+        return {
+            "question_id": q_obj["id"],
+            "score_out_of_10": overall,
+            "covered_concepts": covered,
+            "missing_concepts": missing,
+            "word_count": len(words),
+            "feedback": feedback,
+        }
+
+
+ml_engine = MLEngine()

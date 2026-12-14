@@ -1,0 +1,171 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import {
+  Activity,
+  BookOpen,
+  Briefcase,
+  FileSearch,
+  GraduationCap,
+  LayoutDashboard,
+  MessageSquareCode,
+  Sparkles,
+  Users,
+} from "lucide-react";
+import { apiGet } from "@/lib/api";
+import OverviewModule, { ModuleId } from "@/components/OverviewModule";
+import AdmissionModule from "@/components/AdmissionModule";
+import StudentsModule, { StudentRecord } from "@/components/StudentsModule";
+import PerformanceModule from "@/components/PerformanceModule";
+import ResumeModule from "@/components/ResumeModule";
+import CareerModule from "@/components/CareerModule";
+import LearningPathModule from "@/components/LearningPathModule";
+import InterviewModule from "@/components/InterviewModule";
+
+interface MetricsResponse {
+  student_performance_model: {
+    algorithm: string;
+    dataset_rows: number;
+    r2_score: number;
+    mae: number;
+    risk_accuracy: number;
+  };
+  career_recommendation_model: {
+    algorithm: string;
+    dataset_rows: number;
+    accuracy: number;
+    num_tracks: number;
+  };
+  available_career_tracks: string[];
+}
+
+const NAV_ITEMS: {
+  id: ModuleId;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "admission", label: "Admission Assistant", icon: GraduationCap },
+  { id: "students", label: "Student Management", icon: Users },
+  { id: "performance", label: "Performance Predictor", icon: Activity },
+  { id: "resume", label: "Resume Analyzer", icon: FileSearch },
+  { id: "career", label: "Career Engine", icon: Briefcase },
+  { id: "learning", label: "Learning Path", icon: BookOpen },
+  { id: "interview", label: "Interview Prep", icon: MessageSquareCode },
+];
+
+export default function HomePage() {
+  const [active, setActive] = useState<ModuleId>("overview");
+  const [metrics, setMetrics] = useState<MetricsResponse | null>(null);
+  const [students, setStudents] = useState<StudentRecord[]>([]);
+  const [backendStatus, setBackendStatus] = useState<"connecting" | "online" | "offline">(
+    "connecting"
+  );
+
+  useEffect(() => {
+    Promise.all([
+      apiGet<MetricsResponse>("/api/models/metrics"),
+      apiGet<StudentRecord[]>("/api/students"),
+    ])
+      .then(([m, s]) => {
+        setMetrics(m);
+        setStudents(s);
+        setBackendStatus("online");
+      })
+      .catch(() => {
+        setBackendStatus("offline");
+      });
+  }, []);
+
+  const roles = metrics?.available_career_tracks ?? [
+    "AI / ML Engineer",
+    "Full-Stack Developer",
+    "Data Scientist",
+    "Cloud & DevOps Engineer",
+    "Cybersecurity Analyst",
+    "Product Manager (Tech)",
+    "UI / UX Engineer",
+    "Quantitative / FinTech Analyst",
+  ];
+
+  return (
+    <div className="min-h-screen flex flex-col lg:flex-row bg-slate-50">
+      {/* Sidebar */}
+      <aside className="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-slate-200 bg-white">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+              <Sparkles className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-base font-bold tracking-tight text-slate-900">EduPathAI</h1>
+              <p className="text-[11px] text-slate-500">Education & Career AI</p>
+            </div>
+          </div>
+        </div>
+
+        <nav className="flex lg:flex-col gap-1 overflow-x-auto p-3">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = active === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActive(item.id)}
+                className={`flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium transition cursor-pointer ${
+                  isActive
+                    ? "bg-indigo-50 text-indigo-700 font-semibold"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                }`}
+              >
+                <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-indigo-600" : "text-slate-400"}`} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="hidden lg:block px-5 py-4 mt-auto border-t border-slate-100">
+          <div className="flex items-center gap-2 text-xs">
+            <span
+              className={`h-2.5 w-2.5 rounded-full ${
+                backendStatus === "online"
+                  ? "bg-emerald-500"
+                  : backendStatus === "connecting"
+                  ? "bg-amber-400"
+                  : "bg-rose-500"
+              }`}
+            />
+            <span className="font-medium text-slate-600">
+              ML Engine: {backendStatus === "online" ? "Online" : backendStatus === "connecting" ? "Connecting..." : "Offline"}
+            </span>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-400">FastAPI + scikit-learn</p>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 p-5 md:p-8 max-w-7xl mx-auto w-full">
+        {active === "overview" && (
+          <OverviewModule
+            metrics={metrics}
+            studentCount={students.length}
+            onNavigate={setActive}
+          />
+        )}
+        {active === "admission" && <AdmissionModule />}
+        {active === "students" && (
+          <StudentsModule
+            students={students}
+            onStudentAdded={(s) => setStudents((prev) => [s, ...prev])}
+          />
+        )}
+        {active === "performance" && <PerformanceModule />}
+        {active === "resume" && <ResumeModule roles={roles} />}
+        {active === "career" && <CareerModule />}
+        {active === "learning" && <LearningPathModule roles={roles} />}
+        {active === "interview" && <InterviewModule />}
+      </main>
+    </div>
+  );
+}

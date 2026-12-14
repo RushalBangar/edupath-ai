@@ -1,0 +1,211 @@
+"""
+EduPathAI FastAPI Backend Server.
+Exposes REST API endpoints for all 7 Education & Career Intelligence modules.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+from typing import Any
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+from pypdf import PdfReader
+
+from ml_engine import CAREER_PROFILES, DATA_DIR, ml_engine
+
+app = FastAPI(
+    title="EduPathAI Intelligence API",
+    description="AI-Powered Education & Career Intelligence Platform (PS-01)",
+    version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+class PerformancePredictRequest(BaseModel):
+    attendance_rate: float = Field(85.0, ge=0, le=100)
+    study_hours_per_week: float = Field(16.0, ge=0, le=60)
+    previous_gpa: float = Field(3.2, ge=0, le=4.0)
+    assignment_completion: float = Field(88.0, ge=0, le=100)
+    quiz_avg: float = Field(80.0, ge=0, le=100)
+    tutoring_sessions: int = Field(1, ge=0, le=20)
+
+
+class CareerRecommendRequest(BaseModel):
+    skills: list[str]
+    interests: list[str] = []
+    math_score: float = Field(80.0, ge=0, le=100)
+    coding_score: float = Field(82.0, ge=0, le=100)
+    communication_score: float = Field(78.0, ge=0, le=100)
+    gpa: float = Field(3.4, ge=0, le=4.0)
+
+
+class ResumeAnalyzeRequest(BaseModel):
+    resume_text: str = Field(..., min_length=20)
+    target_role: str = "AI / ML Engineer"
+
+
+class LearningPathRequest(BaseModel):
+    target_role: str = "AI / ML Engineer"
+    current_skills: list[str] = []
+    hours_per_week: int = Field(10, ge=1, le=50)
+
+
+class AdmissionEvaluateRequest(BaseModel):
+    gpa: float = Field(3.4, ge=0, le=4.0)
+    test_score: int = Field(308, ge=200, le=340)
+    skills: list[str] = []
+    essays_strength: int = Field(4, ge=1, le=5)
+    extracurriculars: int = Field(4, ge=1, le=5)
+
+
+class StudentCreateRequest(BaseModel):
+    name: str
+    program: str
+    semester: int = Field(1, ge=1, le=10)
+    gpa: float = Field(3.2, ge=0, le=4.0)
+    attendance: float = Field(85.0, ge=0, le=100)
+    study_hours: float = Field(14.0, ge=0, le=60)
+    target_career: str = "AI / ML Engineer"
+
+
+class InterviewEvaluateRequest(BaseModel):
+    role: str = "AI / ML Engineer"
+    question_id: str
+    answer_text: str = Field(..., min_length=5)
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "healthy", "service": "EduPathAI ML Backend"}
+
+
+@app.get("/api/models/metrics")
+def get_model_metrics() -> dict[str, Any]:
+    return {
+        "student_performance_model": {
+            "algorithm": "RandomForestRegressor & RandomForestClassifier",
+            **ml_engine.perf_metrics,
+        },
+        "career_recommendation_model": {
+            "algorithm": "TF-IDF + RandomForestClassifier + Cosine Skill Overlap",
+            **ml_engine.career_metrics,
+        },
+        "available_career_tracks": list(CAREER_PROFILES.keys()),
+    }
+
+
+@app.get("/api/students")
+def list_students() -> list[dict[str, Any]]:
+    cohort_path = DATA_DIR / "students_cohort.json"
+    return json.loads(cohort_path.read_text(encoding="utf-8"))
+
+
+@app.post("/api/students")
+def add_student(req: StudentCreateRequest) -> dict[str, Any]:
+    cohort_path = DATA_DIR / "students_cohort.json"
+    students = json.loads(cohort_path.read_text(encoding="utf-8"))
+    risk = "Low"
+    if req.gpa < 2.7 or req.attendance < 70:
+        risk = "High"
+    elif req.gpa < 3.2 or req.attendance < 80:
+        risk = "Medium"
+
+    new_student = {
+        "id": f"STU-{1001 + len(students)}",
+        "name": req.name,
+        "program": req.program,
+        "semester": req.semester,
+        "gpa": round(req.gpa, 2),
+        "attendance": round(req.attendance, 1),
+        "study_hours": round(req.study_hours, 1),
+        "risk": risk,
+        "target_career": req.target_career,
+    }
+    students.insert(0, new_student)
+    cohort_path.write_text(json.dumps(students, indent=2), encoding="utf-8")
+    return new_student
+
+
+@app.post("/api/performance/predict")
+def predict_performance(req: PerformancePredictRequest) -> dict[str, Any]:
+    return ml_engine.predict_performance(req.model_dump())
+
+
+@app.post("/api/career/recommend")
+def recommend_career(req: CareerRecommendRequest) -> dict[str, Any]:
+    recommendations = ml_engine.recommend_careers(
+        skills=req.skills,
+        interests=req.interests,
+        math_score=req.math_score,
+        coding_score=req.coding_score,
+        communication_score=req.communication_score,
+        gpa=req.gpa,
+    )
+    return {"recommendations": recommendations}
+
+
+@app.post("/api/resume/analyze")
+def analyze_resume(req: ResumeAnalyzeRequest) -> dict[str, Any]:
+    return ml_engine.analyze_resume(req.resume_text, req.target_role)
+
+
+@app.post("/api/resume/upload")
+async def analyze_resume_upload(
+    file: UploadFile = File(...), target_role: str = Form("AI / ML Engineer")
+) -> dict[str, Any]:
+    content = await file.read()
+    text = ""
+    if file.filename and file.filename.lower().endswith(".pdf"):
+        try:
+            reader = PdfReader(io.BytesIO(content))
+            text = "\n".join(page.extract_text() or "" for page in reader.pages)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Failed to parse PDF: {exc}") from exc
+    else:
+        text = content.decode("utf-8", errors="ignore")
+
+    if len(text.strip()) < 20:
+        raise HTTPException(status_code=400, detail="Could not extract enough text from uploaded resume.")
+    return ml_engine.analyze_resume(text, target_role)
+
+
+@app.post("/api/learning-path/generate")
+def generate_learning_path(req: LearningPathRequest) -> dict[str, Any]:
+    return ml_engine.generate_learning_path(
+        target_role=req.target_role,
+        current_skills=req.current_skills,
+        hours_per_week=req.hours_per_week,
+    )
+
+
+@app.post("/api/admission/evaluate")
+def evaluate_admission(req: AdmissionEvaluateRequest) -> dict[str, Any]:
+    return {
+        "programs": ml_engine.evaluate_admission(
+            gpa=req.gpa,
+            test_score=req.test_score,
+            skills=req.skills,
+            essays_strength=req.essays_strength,
+            extracurriculars=req.extracurriculars,
+        )
+    }
+
+
+@app.get("/api/interview/questions")
+def interview_questions(role: str = "AI / ML Engineer") -> dict[str, Any]:
+    return {"role": role, "questions": ml_engine.get_interview_questions(role)}
+
+
+@app.post("/api/interview/evaluate")
+def interview_evaluate(req: InterviewEvaluateRequest) -> dict[str, Any]:
+    return ml_engine.evaluate_interview_answer(req.role, req.question_id, req.answer_text)
