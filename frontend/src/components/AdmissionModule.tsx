@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { GraduationCap, CheckCircle2, AlertTriangle, Sparkles } from "lucide-react";
 import { apiPost } from "@/lib/api";
 
@@ -24,25 +24,36 @@ export default function AdmissionModule() {
   const [results, setResults] = useState<ProgramResult[] | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const evaluate = useCallback(
+    async (g: number, ts: number, sk: string, ess: number, ex: number) => {
+      setLoading(true);
+      try {
+        const skills = sk
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const data = await apiPost<{ programs: ProgramResult[] }>("/api/admission/evaluate", {
+          gpa: g,
+          test_score: ts,
+          skills,
+          essays_strength: ess,
+          extracurriculars: ex,
+        });
+        setResults(data.programs);
+      } finally {
+        setLoading(false);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    evaluate(3.45, 312, "python, statistics, machine learning, sql", 4, 4);
+  }, [evaluate]);
+
   const handleEvaluate = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    try {
-      const skills = skillsText
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-      const data = await apiPost<{ programs: ProgramResult[] }>("/api/admission/evaluate", {
-        gpa,
-        test_score: testScore,
-        skills,
-        essays_strength: essays,
-        extracurriculars: extra,
-      });
-      setResults(data.programs);
-    } finally {
-      setLoading(false);
-    }
+    await evaluate(gpa, testScore, skillsText, essays, extra);
   };
 
   return (

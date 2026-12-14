@@ -39,7 +39,7 @@ interface OverviewProps {
       num_tracks: number;
     };
   } | null;
-  studentCount: number;
+  students: { gpa: number; attendance: number; risk: "Low" | "Medium" | "High" }[];
   onNavigate: (id: ModuleId) => void;
 }
 
@@ -103,11 +103,21 @@ const MODULES: {
 
 export default function OverviewModule({
   metrics,
-  studentCount,
+  students,
   onNavigate,
 }: OverviewProps) {
   const perf = metrics?.student_performance_model;
   const career = metrics?.career_recommendation_model;
+  const studentCount = students.length;
+  const lowCount = students.filter((s) => s.risk === "Low").length;
+  const medCount = students.filter((s) => s.risk === "Medium").length;
+  const highCount = students.filter((s) => s.risk === "High").length;
+  const avgGpa = studentCount
+    ? (students.reduce((acc, s) => acc + s.gpa, 0) / studentCount).toFixed(2)
+    : "—";
+  const avgAtt = studentCount
+    ? (students.reduce((acc, s) => acc + s.attendance, 0) / studentCount).toFixed(1)
+    : "—";
 
   return (
     <div className="space-y-6">
@@ -187,9 +197,50 @@ export default function OverviewModule({
             <Users className="h-4 w-4 text-teal-600" />
           </div>
           <p className="mt-2 text-2xl font-bold text-slate-900">{studentCount}</p>
-          <p className="mt-1 text-xs text-slate-500">Active profiles with risk telemetry</p>
+          <p className="mt-1 text-xs text-slate-500">
+            Avg GPA: {avgGpa} · Avg Att: {avgAtt}%
+          </p>
         </div>
       </div>
+
+      {/* Cohort Risk Distribution Bar */}
+      {studentCount > 0 && (
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-800">Cohort Risk Distribution</h3>
+              <p className="text-xs text-slate-500">
+                Real-time academic risk breakdown across {studentCount} managed students
+              </p>
+            </div>
+            <div className="flex gap-4 text-xs font-medium">
+              <span className="flex items-center gap-1.5 text-emerald-700">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Low ({lowCount})
+              </span>
+              <span className="flex items-center gap-1.5 text-amber-700">
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Medium ({medCount})
+              </span>
+              <span className="flex items-center gap-1.5 text-rose-700">
+                <span className="h-2.5 w-2.5 rounded-full bg-rose-500" /> High ({highCount})
+              </span>
+            </div>
+          </div>
+          <div className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-slate-100">
+            <div
+              className="bg-emerald-500 transition-all"
+              style={{ width: `${(lowCount / studentCount) * 100}%` }}
+            />
+            <div
+              className="bg-amber-400 transition-all"
+              style={{ width: `${(medCount / studentCount) * 100}%` }}
+            />
+            <div
+              className="bg-rose-500 transition-all"
+              style={{ width: `${(highCount / studentCount) * 100}%` }}
+            />
+          </div>
+        </div>
+      )}
 
       {/* 7 Modules Grid */}
       <div>

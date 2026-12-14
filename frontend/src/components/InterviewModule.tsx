@@ -20,7 +20,7 @@ interface EvalResult {
   feedback: string[];
 }
 
-export default function InterviewModule() {
+export default function InterviewModule({ roles }: { roles: string[] }) {
   const [role, setRole] = useState("AI / ML Engineer");
   const [questions, setQuestions] = useState<Question[]>([]);
   const [selectedId, setSelectedId] = useState<string>("");
@@ -80,9 +80,11 @@ export default function InterviewModule() {
           onChange={(e) => setRole(e.target.value)}
           className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium"
         >
-          <option value="AI / ML Engineer">AI / ML Engineer</option>
-          <option value="Full-Stack Developer">Full-Stack Developer</option>
-          <option value="Data Scientist">Data Scientist</option>
+          {roles.map((r) => (
+            <option key={r} value={r}>
+              {r}
+            </option>
+          ))}
         </select>
       </div>
 

@@ -110,6 +110,26 @@ def list_students() -> list[dict[str, Any]]:
     return json.loads(cohort_path.read_text(encoding="utf-8"))
 
 
+@app.get("/api/students/summary")
+def students_summary() -> dict[str, Any]:
+    cohort_path = DATA_DIR / "students_cohort.json"
+    students = json.loads(cohort_path.read_text(encoding="utf-8"))
+    total = len(students)
+    if total == 0:
+        return {"total": 0, "avg_gpa": 0, "avg_attendance": 0, "risk_counts": {"Low": 0, "Medium": 0, "High": 0}}
+    risk_counts = {"Low": 0, "Medium": 0, "High": 0}
+    for s in students:
+        tier = s.get("risk", "Low")
+        risk_counts[tier] = risk_counts.get(tier, 0) + 1
+    return {
+        "total": total,
+        "avg_gpa": round(sum(s["gpa"] for s in students) / total, 2),
+        "avg_attendance": round(sum(s["attendance"] for s in students) / total, 1),
+        "avg_study_hours": round(sum(s["study_hours"] for s in students) / total, 1),
+        "risk_counts": risk_counts,
+    }
+
+
 @app.post("/api/students")
 def add_student(req: StudentCreateRequest) -> dict[str, Any]:
     cohort_path = DATA_DIR / "students_cohort.json"

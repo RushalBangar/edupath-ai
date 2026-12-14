@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { FileSearch, CheckCircle2, XCircle, Upload } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { FileSearch, CheckCircle2, XCircle, Upload, ArrowRight } from "lucide-react";
 import { apiPost, apiUpload } from "@/lib/api";
 
 interface ResumeResult {
@@ -17,7 +17,11 @@ interface ResumeResult {
   suggestions: string[];
 }
 
-const SAMPLE_RESUME = `SUMMARY
+const SAMPLE_RESUMES: { label: string; role: string; text: string }[] = [
+  {
+    label: "Strong ML Intern",
+    role: "AI / ML Engineer",
+    text: `SUMMARY
 Computer Science senior passionate about Machine Learning and backend systems.
 
 EDUCATION
@@ -33,26 +37,71 @@ Smart Campus Assistant
 - Implemented semantic search using scikit-learn, SQL, and Git version control.
 
 SKILLS
-Python, PyTorch, scikit-learn, Machine Learning, SQL, Docker, Git, FastAPI`;
+Python, PyTorch, scikit-learn, Machine Learning, SQL, Docker, Git, FastAPI`,
+  },
+  {
+    label: "Full-Stack Dev",
+    role: "Full-Stack Developer",
+    text: `SUMMARY
+Full-Stack Software Engineer experienced in React, Next.js, TypeScript, and Node.js.
 
-export default function ResumeModule({ roles }: { roles: string[] }) {
-  const [resumeText, setResumeText] = useState(SAMPLE_RESUME);
-  const [targetRole, setTargetRole] = useState("AI / ML Engineer");
+EDUCATION
+B.S. in Software Engineering | GPA: 3.55/4.0
+
+EXPERIENCE
+Web Developer Intern - CloudCart
+- Architected Next.js and Tailwind dashboards reducing page load time by 42% for 8,500+ users.
+- Developed PostgreSQL and REST API microservices with Docker and Git CI/CD.
+
+SKILLS
+TypeScript, JavaScript, React, Next.js, Node.js, PostgreSQL, REST API, Docker, Tailwind, Git`,
+  },
+  {
+    label: "Needs Improvement",
+    role: "Data Scientist",
+    text: `OBJECTIVE
+Looking for a job in data science.
+
+EDUCATION
+College graduate 2026.
+
+PROJECTS
+Did a project on house prices using python and excel.`,
+  },
+];
+
+export default function ResumeModule({
+  roles,
+  onSendToLearningPath,
+}: {
+  roles: string[];
+  onSendToLearningPath?: (role: string, skills: string[]) => void;
+}) {
+  const [resumeText, setResumeText] = useState(SAMPLE_RESUMES[0].text);
+  const [targetRole, setTargetRole] = useState(SAMPLE_RESUMES[0].role);
   const [result, setResult] = useState<ResumeResult | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const handleAnalyze = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const runAnalysis = useCallback(async (text: string, role: string) => {
     setLoading(true);
     try {
       const data = await apiPost<ResumeResult>("/api/resume/analyze", {
-        resume_text: resumeText,
-        target_role: targetRole,
+        resume_text: text,
+        target_role: role,
       });
       setResult(data);
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    runAnalysis(SAMPLE_RESUMES[0].text, SAMPLE_RESUMES[0].role);
+  }, [runAnalysis]);
+
+  const handleAnalyze = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runAnalysis(resumeText, targetRole);
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -70,17 +119,41 @@ export default function ResumeModule({ roles }: { roles: string[] }) {
     }
   };
 
+  const score = result?.ats_score ?? 0;
+  const radius = 36;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (score / 100) * circumference;
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <div className="rounded-xl bg-violet-100 p-2.5 text-violet-700">
-          <FileSearch className="h-6 w-6" />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="rounded-xl bg-violet-100 p-2.5 text-violet-700">
+            <FileSearch className="h-6 w-6" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-slate-900">AI Resume Analyzer</h2>
+            <p className="text-sm text-slate-500">
+              NLP & TF-IDF ATS compatibility scoring, skill-gap detection, and impact audit.
+            </p>
+          </div>
         </div>
-        <div>
-          <h2 className="text-xl font-bold text-slate-900">AI Resume Analyzer</h2>
-          <p className="text-sm text-slate-500">
-            NLP & TF-IDF ATS compatibility scoring, skill-gap detection, and impact audit.
-          </p>
+
+        <div className="flex flex-wrap gap-2">
+          {SAMPLE_RESUMES.map((s) => (
+            <button
+              key={s.label}
+              type="button"
+              onClick={() => {
+                setResumeText(s.text);
+                setTargetRole(s.role);
+                runAnalysis(s.text, s.role);
+              }}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+            >
+              {s.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -138,9 +211,32 @@ export default function ResumeModule({ roles }: { roles: string[] }) {
           {result ? (
             <>
               <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <span className="text-xs text-slate-500">ATS Score</span>
-                  <p className="mt-1 text-3xl font-bold text-indigo-600">{result.ats_score}%</p>
+                <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+                  <svg className="h-20 w-20 -rotate-90 shrink-0" viewBox="0 0 88 88">
+                    <circle
+                      cx="44"
+                      cy="44"
+                      r={radius}
+                      fill="none"
+                      stroke="#e2e8f0"
+                      strokeWidth="8"
+                    />
+                    <circle
+                      cx="44"
+                      cy="44"
+                      r={radius}
+                      fill="none"
+                      stroke={score >= 75 ? "#10b981" : score >= 50 ? "#4f46e5" : "#f59e0b"}
+                      strokeWidth="8"
+                      strokeDasharray={circumference}
+                      strokeDashoffset={strokeDashoffset}
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <div>
+                    <span className="text-[11px] text-slate-500">ATS Score</span>
+                    <p className="text-xl font-bold text-slate-900">{result.ats_score}%</p>
+                  </div>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                   <span className="text-xs text-slate-500">Semantic Match</span>
@@ -157,7 +253,18 @@ export default function ResumeModule({ roles }: { roles: string[] }) {
               </div>
 
               <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-                <h3 className="text-sm font-semibold text-slate-800">Keyword Coverage</h3>
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold text-slate-800">Keyword Coverage</h3>
+                  {onSendToLearningPath && result.missing_skills.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => onSendToLearningPath(result.target_role, result.matched_skills)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                    >
+                      Build Learning Path <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
                 <div>
                   <span className="text-xs font-medium text-emerald-700">Matched Skills</span>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -213,8 +320,7 @@ export default function ResumeModule({ roles }: { roles: string[] }) {
             </>
           ) : (
             <div className="flex h-full min-h-[300px] items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-              Paste your resume or upload a PDF/TXT file and click{" "}
-              <strong className="mx-1 text-slate-700">Analyze Resume</strong>.
+              Analyzing resume with NLP &amp; TF-IDF...
             </div>
           )}
         </div>

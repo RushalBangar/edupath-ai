@@ -610,6 +610,76 @@ class MLEngine:
                     "key_concepts": ["hypothesis", "sample size", "power", "randomization", "p-value", "guardrail", "novelty"],
                 },
             ],
+            "Cloud & DevOps Engineer": [
+                {
+                    "id": "cloud-1",
+                    "type": "Technical",
+                    "question": "How do you design zero-downtime deployments and health checks for containerized microservices?",
+                    "key_concepts": ["readiness", "liveness", "rolling update", "blue-green", "rollback", "load balancer", "graceful shutdown"],
+                },
+                {
+                    "id": "cloud-2",
+                    "type": "System Design",
+                    "question": "How would you optimize Docker image size and cold-start latency for a serverless container?",
+                    "key_concepts": ["multi-stage", "alpine", "slim", "caching", "layer", "concurrency", "cpu"],
+                },
+            ],
+            "Cybersecurity Analyst": [
+                {
+                    "id": "sec-1",
+                    "type": "Technical",
+                    "question": "How do you detect and mitigate SQL injection and broken access control (OWASP Top 10) in REST APIs?",
+                    "key_concepts": ["parameterized", "rbac", "validation", "least privilege", "audit", "waf", "token"],
+                },
+                {
+                    "id": "sec-2",
+                    "type": "Incident Response",
+                    "question": "Walk through your incident response steps when a SIEM alert flags anomalous API data exfiltration.",
+                    "key_concepts": ["triage", "contain", "isolate", "logs", "forensics", "remediate", "post-mortem"],
+                },
+            ],
+            "Product Manager (Tech)": [
+                {
+                    "id": "pm-1",
+                    "type": "Product Strategy",
+                    "question": "How do you prioritize features between student retention improvements and new AI career tools?",
+                    "key_concepts": ["rice", "impact", "reach", "retention", "north star", "metrics", "user research"],
+                },
+                {
+                    "id": "pm-2",
+                    "type": "Analytics",
+                    "question": "Which metrics would you track to measure the success of an AI Resume Analyzer?",
+                    "key_concepts": ["activation", "conversion", "retention", "ats", "interview rate", "nps", "funnel"],
+                },
+            ],
+            "UI / UX Engineer": [
+                {
+                    "id": "ux-1",
+                    "type": "Technical",
+                    "question": "How do you ensure WCAG accessibility and responsive performance in a data-heavy dashboard?",
+                    "key_concepts": ["aria", "contrast", "keyboard", "semantic", "responsive", "lazy", "focus"],
+                },
+                {
+                    "id": "ux-2",
+                    "type": "Design Systems",
+                    "question": "How do you structure reusable design tokens and component variants across React and Tailwind?",
+                    "key_concepts": ["tokens", "consistency", "variants", "props", "typography", "spacing", "reusable"],
+                },
+            ],
+            "Quantitative / FinTech Analyst": [
+                {
+                    "id": "qf-1",
+                    "type": "Technical",
+                    "question": "How do you prevent look-ahead bias and overfitting when backtesting a time-series model?",
+                    "key_concepts": ["walk-forward", "stationarity", "data leakage", "out-of-sample", "sharpe", "regularization", "cross-validation"],
+                },
+                {
+                    "id": "qf-2",
+                    "type": "Risk Modeling",
+                    "question": "Compare Value at Risk (VaR) and Expected Shortfall for tail-risk measurement.",
+                    "key_concepts": ["tail risk", "quantile", "expected shortfall", "cvar", "volatility", "distribution", "stress test"],
+                },
+            ],
         }
         return bank.get(role, bank["AI / ML Engineer"])
 

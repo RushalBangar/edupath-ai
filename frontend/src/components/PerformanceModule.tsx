@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Activity, AlertCircle, CheckCircle2 } from "lucide-react";
 import { apiPost } from "@/lib/api";
 
@@ -13,6 +13,12 @@ interface PerfResult {
   feature_importances: Record<string, number>;
 }
 
+const PRESETS = [
+  { label: "Honors Profile", att: 94, hrs: 22, gpa: 3.75, assign: 96, quiz: 91, tut: 1 },
+  { label: "Borderline", att: 76, hrs: 12, gpa: 2.95, assign: 75, quiz: 70, tut: 1 },
+  { label: "At-Risk Alert", att: 58, hrs: 6, gpa: 2.25, assign: 55, quiz: 52, tut: 0 },
+];
+
 export default function PerformanceModule() {
   const [attendance, setAttendance] = useState(86);
   const [studyHours, setStudyHours] = useState(16);
@@ -23,35 +29,92 @@ export default function PerformanceModule() {
   const [result, setResult] = useState<PerfResult | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const predict = useCallback(
+    async (vals: {
+      attendance_rate: number;
+      study_hours_per_week: number;
+      previous_gpa: number;
+      assignment_completion: number;
+      quiz_avg: number;
+      tutoring_sessions: number;
+    }) => {
+      setLoading(true);
+      try {
+        const data = await apiPost<PerfResult>("/api/performance/predict", vals);
+        setResult(data);
+      } finally {
+        setLoading(false);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    predict({
+      attendance_rate: 86,
+      study_hours_per_week: 16,
+      previous_gpa: 3.25,
+      assignment_completion: 88,
+      quiz_avg: 80,
+      tutoring_sessions: 2,
+    });
+  }, [predict]);
+
+  const applyPreset = (p: (typeof PRESETS)[number]) => {
+    setAttendance(p.att);
+    setStudyHours(p.hrs);
+    setPrevGpa(p.gpa);
+    setAssignments(p.assign);
+    setQuizAvg(p.quiz);
+    setTutoring(p.tut);
+    predict({
+      attendance_rate: p.att,
+      study_hours_per_week: p.hrs,
+      previous_gpa: p.gpa,
+      assignment_completion: p.assign,
+      quiz_avg: p.quiz,
+      tutoring_sessions: p.tut,
+    });
+  };
+
   const runPrediction = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    try {
-      const data = await apiPost<PerfResult>("/api/performance/predict", {
-        attendance_rate: attendance,
-        study_hours_per_week: studyHours,
-        previous_gpa: prevGpa,
-        assignment_completion: assignments,
-        quiz_avg: quizAvg,
-        tutoring_sessions: tutoring,
-      });
-      setResult(data);
-    } finally {
-      setLoading(false);
-    }
+    await predict({
+      attendance_rate: attendance,
+      study_hours_per_week: studyHours,
+      previous_gpa: prevGpa,
+      assignment_completion: assignments,
+      quiz_avg: quizAvg,
+      tutoring_sessions: tutoring,
+    });
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <div className="rounded-xl bg-blue-100 p-2.5 text-blue-700">
-          <Activity className="h-6 w-6" />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="rounded-xl bg-blue-100 p-2.5 text-blue-700">
+            <Activity className="h-6 w-6" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-slate-900">Student Performance Prediction</h2>
+            <p className="text-sm text-slate-500">
+              Trained Random Forest Regressor & Classifier predicting final score, GPA, and risk tier.
+            </p>
+          </div>
         </div>
-        <div>
-          <h2 className="text-xl font-bold text-slate-900">Student Performance Prediction</h2>
-          <p className="text-sm text-slate-500">
-            Trained Random Forest Regressor & Classifier predicting final score, GPA, and risk tier.
-          </p>
+
+        <div className="flex flex-wrap gap-2">
+          {PRESETS.map((p) => (
+            <button
+              key={p.label}
+              type="button"
+              onClick={() => applyPreset(p)}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+            >
+              {p.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -194,6 +257,37 @@ export default function PerformanceModule() {
 
               <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                 <h3 className="text-sm font-semibold text-slate-800">
+                  Risk Tier Probability Distribution
+                </h3>
+                <div className="mt-3 grid grid-cols-3 gap-3">
+                  {(["Low", "Medium", "High"] as const).map((tier) => {
+                    const prob = Math.round((result.risk_probabilities[tier] ?? 0) * 100);
+                    const barColor =
+                      tier === "Low"
+                        ? "bg-emerald-500"
+                        : tier === "Medium"
+                        ? "bg-amber-400"
+                        : "bg-rose-500";
+                    return (
+                      <div key={tier} className="rounded-lg bg-slate-50 p-2.5">
+                        <div className="flex justify-between text-xs font-medium text-slate-600">
+                          <span>{tier}</span>
+                          <span className="font-bold text-slate-900">{prob}%</span>
+                        </div>
+                        <div className="mt-1.5 h-2 w-full rounded-full bg-slate-200">
+                          <div
+                            className={`h-full rounded-full ${barColor} transition-all`}
+                            style={{ width: `${prob}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h3 className="text-sm font-semibold text-slate-800">
                   Model Feature Importances (Explainable AI)
                 </h3>
                 <div className="mt-3 space-y-2.5">
@@ -236,9 +330,7 @@ export default function PerformanceModule() {
             </>
           ) : (
             <div className="flex h-full min-h-[300px] items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-              Adjust the student academic parameters on the left and click{" "}
-              <strong className="mx-1 text-slate-700">Predict Student Outcome</strong> to run the
-              Random Forest ML models.
+              Loading Random Forest prediction...
             </div>
           )}
         </div>

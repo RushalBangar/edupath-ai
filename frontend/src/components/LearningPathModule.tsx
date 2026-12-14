@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { BookOpen, Clock, CheckCircle2 } from "lucide-react";
 import { apiPost } from "@/lib/api";
 
@@ -22,29 +22,51 @@ interface LearningPathResult {
   roadmap: RoadmapStep[];
 }
 
-export default function LearningPathModule({ roles }: { roles: string[] }) {
-  const [targetRole, setTargetRole] = useState("AI / ML Engineer");
-  const [currentSkills, setCurrentSkills] = useState("python, sql, git");
+export default function LearningPathModule({
+  roles,
+  initialRole,
+  initialSkills,
+}: {
+  roles: string[];
+  initialRole?: string;
+  initialSkills?: string[];
+}) {
+  const [targetRole, setTargetRole] = useState(initialRole || "AI / ML Engineer");
+  const [currentSkills, setCurrentSkills] = useState(
+    initialSkills?.length ? initialSkills.join(", ") : "python, sql, git"
+  );
   const [hoursPerWeek, setHoursPerWeek] = useState(12);
   const [plan, setPlan] = useState<LearningPathResult | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const handleGenerate = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const generate = useCallback(async (role: string, skills: string, hrs: number) => {
     setLoading(true);
     try {
       const data = await apiPost<LearningPathResult>("/api/learning-path/generate", {
-        target_role: targetRole,
-        current_skills: currentSkills
+        target_role: role,
+        current_skills: skills
           .split(",")
           .map((s) => s.trim())
           .filter(Boolean),
-        hours_per_week: hoursPerWeek,
+        hours_per_week: hrs,
       });
       setPlan(data);
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    const r = initialRole || "AI / ML Engineer";
+    const s = initialSkills?.length ? initialSkills.join(", ") : "python, sql, git";
+    setTargetRole(r);
+    setCurrentSkills(s);
+    generate(r, s, 12);
+  }, [initialRole, initialSkills, generate]);
+
+  const handleGenerate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await generate(targetRole, currentSkills, hoursPerWeek);
   };
 
   return (

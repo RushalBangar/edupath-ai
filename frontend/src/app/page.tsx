@@ -58,9 +58,15 @@ export default function HomePage() {
   const [active, setActive] = useState<ModuleId>("overview");
   const [metrics, setMetrics] = useState<MetricsResponse | null>(null);
   const [students, setStudents] = useState<StudentRecord[]>([]);
+  const [learningSeed, setLearningSeed] = useState<{ role?: string; skills?: string[] }>({});
   const [backendStatus, setBackendStatus] = useState<"connecting" | "online" | "offline">(
     "connecting"
   );
+
+  const handleSendToLearningPath = (role: string, skills: string[]) => {
+    setLearningSeed({ role, skills });
+    setActive("learning");
+  };
 
   useEffect(() => {
     Promise.all([
@@ -149,7 +155,7 @@ export default function HomePage() {
         {active === "overview" && (
           <OverviewModule
             metrics={metrics}
-            studentCount={students.length}
+            students={students}
             onNavigate={setActive}
           />
         )}
@@ -161,10 +167,18 @@ export default function HomePage() {
           />
         )}
         {active === "performance" && <PerformanceModule />}
-        {active === "resume" && <ResumeModule roles={roles} />}
-        {active === "career" && <CareerModule />}
-        {active === "learning" && <LearningPathModule roles={roles} />}
-        {active === "interview" && <InterviewModule />}
+        {active === "resume" && (
+          <ResumeModule roles={roles} onSendToLearningPath={handleSendToLearningPath} />
+        )}
+        {active === "career" && <CareerModule onSelectTrack={handleSendToLearningPath} />}
+        {active === "learning" && (
+          <LearningPathModule
+            roles={roles}
+            initialRole={learningSeed.role}
+            initialSkills={learningSeed.skills}
+          />
+        )}
+        {active === "interview" && <InterviewModule roles={roles} />}
       </main>
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { Briefcase, TrendingUp, DollarSign } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { Briefcase, TrendingUp, DollarSign, ArrowRight } from "lucide-react";
 import { apiPost } from "@/lib/api";
 
 interface CareerMatch {
@@ -15,7 +15,11 @@ interface CareerMatch {
   description: string;
 }
 
-export default function CareerModule() {
+export default function CareerModule({
+  onSelectTrack,
+}: {
+  onSelectTrack?: (role: string, skills: string[]) => void;
+}) {
   const [skillsText, setSkillsText] = useState("python, scikit-learn, sql, pandas, docker");
   const [interestsText, setInterestsText] = useState("artificial intelligence, models, analytics");
   const [mathScore, setMathScore] = useState(86);
@@ -25,28 +29,46 @@ export default function CareerModule() {
   const [matches, setMatches] = useState<CareerMatch[] | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const runRecommend = useCallback(
+    async (sk: string, intr: string, math: number, cod: number, comm: number, g: number) => {
+      setLoading(true);
+      try {
+        const data = await apiPost<{ recommendations: CareerMatch[] }>("/api/career/recommend", {
+          skills: sk
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          interests: intr
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          math_score: math,
+          coding_score: cod,
+          communication_score: comm,
+          gpa: g,
+        });
+        setMatches(data.recommendations);
+      } finally {
+        setLoading(false);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    runRecommend(
+      "python, scikit-learn, sql, pandas, docker",
+      "artificial intelligence, models, analytics",
+      86,
+      88,
+      78,
+      3.6
+    );
+  }, [runRecommend]);
+
   const handleRecommend = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    try {
-      const data = await apiPost<{ recommendations: CareerMatch[] }>("/api/career/recommend", {
-        skills: skillsText
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        interests: interestsText
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        math_score: mathScore,
-        coding_score: codingScore,
-        communication_score: commScore,
-        gpa,
-      });
-      setMatches(data.recommendations);
-    } finally {
-      setLoading(false);
-    }
+    await runRecommend(skillsText, interestsText, mathScore, codingScore, commScore, gpa);
   };
 
   return (
@@ -195,6 +217,23 @@ export default function CareerModule() {
                     </span>
                   ))}
                 </div>
+                {onSelectTrack && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onSelectTrack(
+                        m.career_track,
+                        skillsText
+                          .split(",")
+                          .map((s) => s.trim())
+                          .filter(Boolean)
+                      )
+                    }
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                  >
+                    Build Learning Path for This Track <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
             </div>
           ))}
