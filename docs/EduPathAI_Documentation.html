@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>EduPathAI — Project Documentation</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    body {
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+      line-height: 1.55;
+      font-size: 10.5pt;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .cover {
+      border-bottom: 3px solid #4f46e5;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      background: #eef2ff;
+      color: #4338ca;
+      font-weight: 700;
+      font-size: 9pt;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    h1 { font-size: 24pt; margin: 10px 0 4px; color: #0f172a; }
+    .subtitle { font-size: 11.5pt; color: #475569; margin: 0; }
+    h2 {
+      font-size: 13.5pt;
+      color: #1e293b;
+      border-left: 4px solid #4f46e5;
+      padding-left: 10px;
+      margin-top: 22px;
+      margin-bottom: 8px;
+      page-break-after: avoid;
+    }
+    h3 { font-size: 11pt; color: #334155; margin-top: 12px; margin-bottom: 4px; }
+    p, li { color: #334155; }
+    ul { padding-left: 18px; margin: 6px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 9.5pt;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 9px;
+      text-align: left;
+    }
+    th { background: #f1f5f9; color: #0f172a; font-weight: 700; }
+    code {
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+      font-size: 9pt;
+    }
+    .box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 10px 0;
+    }
+    .arch-wrap {
+      text-align: center;
+      margin: 12px 0;
+      page-break-inside: avoid;
+    }
+    .screenshot-placeholder {
+      border: 1.5px dashed #94a3b8;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      color: #64748b;
+      font-size: 9.5pt;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cover">
+    <span class="badge">Problem Statement 01 · Project Documentation</span>
+    <h1>EduPathAI</h1>
+    <p class="subtitle">AI-Powered Education &amp; Career Intelligence Platform</p>
+  </div>
+
+  <h2>01. Project Overview</h2>
+  <p>
+    <strong>EduPathAI</strong> is an end-to-end, AI-powered Education and Career Intelligence Platform
+    designed to unify academic advising, student performance telemetry, and career readiness into a single
+    web application. Built with a Next.js (TypeScript) frontend and a Python FastAPI + scikit-learn
+    machine learning backend, EduPathAI provides real-time predictive analytics, NLP-based resume
+    diagnostics, personalized learning roadmaps, and automated interview coaching.
+  </p>
+
+  <h2>02. Problem Statement</h2>
+  <p>
+    <strong>Problem Statement 01: AI-Powered Education &amp; Career Intelligence Platform.</strong><br />
+    Students and academic institutions face fragmented tools across the education-to-employment lifecycle:
+  </p>
+  <ul>
+    <li><strong>Admissions Uncertainty:</strong> Applicants lack transparent, data-driven visibility into program eligibility and prerequisite gaps.</li>
+    <li><strong>Delayed Risk Detection:</strong> Institutions often identify struggling students only after midterms or final grades drop.</li>
+    <li><strong>Resume &amp; Skill Mismatch:</strong> Graduates struggle to align resumes with Applicant Tracking Systems (ATS) and target industry roles.</li>
+    <li><strong>Generic Career Guidance:</strong> Static advising fails to map individual quantitative, coding, and communication profiles to evolving job tracks.</li>
+  </ul>
+
+  <h2>03. Proposed Solution</h2>
+  <p>EduPathAI solves these challenges through seven integrated intelligence modules:</p>
+  <ul>
+    <li><strong>AI Admission Assistant:</strong> Logistic probability scoring across curated degree programs with Safe/Target/Reach tiering and prerequisite gap checks.</li>
+    <li><strong>Smart Student Management:</strong> Cohort dashboard tracking GPA, attendance, study hours, and automated Low/Medium/High risk flags.</li>
+    <li><strong>Student Performance Prediction:</strong> Trained Random Forest Regressor and Classifier predicting final exam scores, projected GPA, and intervention plans.</li>
+    <li><strong>AI Resume Analyzer:</strong> TF-IDF semantic similarity + ATS parser evaluating keyword coverage, section completeness, action verbs, and quantified impact.</li>
+    <li><strong>Career Recommendation Engine:</strong> Multi-class Random Forest + skill-overlap engine ranking 8 high-growth tech &amp; analytics tracks.</li>
+    <li><strong>Personalized Learning Path Generator:</strong> Dynamic week-by-week curriculum tailored to skill gaps and weekly study capacity.</li>
+    <li><strong>AI Interview Preparation Assistant:</strong> Role-specific technical, system design, and behavioral prompt bank with automated concept-rubric scoring.</li>
+  </ul>
+
+  <h2>04. System Architecture</h2>
+  <p>
+    EduPathAI uses a containerized two-tier architecture packaged into a single Docker image for seamless cloud deployment
+    (Google Cloud Run / container hosts). Next.js handles UI rendering and proxies <code>/api/ml/*</code> requests internally
+    to the FastAPI ML microservice on port <code>8000</code>, eliminating cross-origin (CORS) latency and configuration overhead.
+  </p>
+  <div class="arch-wrap">
+    <svg width="680" height="170" viewBox="0 0 680 170" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="45" width="140" height="75" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+      <text x="80" y="76" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e1b4b">User Browser</text>
+      <text x="80" y="94" text-anchor="middle" font-size="9.5" fill="#4338ca">HTTPS / Port 8080</text>
+
+      <line x1="150" y1="82" x2="195" y2="82" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+      <rect x="195" y="25" width="210" height="115" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="300" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#14532d">Next.js 15 Frontend</text>
+      <text x="300" y="70" text-anchor="middle" font-size="9.5" fill="#166534">TypeScript + Tailwind CSS</text>
+      <text x="300" y="88" text-anchor="middle" font-size="9" fill="#334155">7 Interactive Dashboard Modules</text>
+      <text x="300" y="108" text-anchor="middle" font-size="9" fill="#15803d">Rewrite Proxy: /api/ml/*</text>
+
+      <line x1="405" y1="82" x2="450" y2="82" stroke="#64748b" stroke-width="2"/>
+
+      <rect x="450" y="25" width="215" height="115" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="557" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e3a8a">FastAPI ML Backend</text>
+      <text x="557" y="70" text-anchor="middle" font-size="9.5" fill="#1d4ed8">Port 8000 (Internal)</text>
+      <text x="557" y="88" text-anchor="middle" font-size="9" fill="#334155">RandomForest + TF-IDF + pypdf</text>
+      <text x="557" y="108" text-anchor="middle" font-size="9" fill="#1e40af">JSON / CSV Data Store</text>
+    </svg>
+  </div>
+
+  <h2>05. Technologies and Tools Used</h2>
+  <table>
+    <tr><th>Layer</th><th>Technologies &amp; Libraries</th><th>Purpose</th></tr>
+    <tr><td>Frontend</td><td>Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, Lucide Icons</td><td>Responsive SPA dashboard, state management, interactive sliders &amp; tables</td></tr>
+    <tr><td>Backend API</td><td>Python 3.12+, FastAPI, Uvicorn, Pydantic v2, python-multipart, pypdf</td><td>RESTful endpoints, schema validation, PDF resume parsing</td></tr>
+    <tr><td>AI / ML Engine</td><td>scikit-learn, pandas, numpy (RandomForest, TF-IDF, Cosine Similarity)</td><td>Predictive modeling, multi-class career classification, NLP scoring</td></tr>
+    <tr><td>DevOps &amp; Cloud</td><td>Docker (multi-stage build), Git / GitHub, Google Cloud Run</td><td>Containerized single-URL production deployment</td></tr>
+  </table>
+
+  <h2>06. Implementation Methodology</h2>
+  <p>The platform was engineered following an iterative, modular methodology:</p>
+  <ol>
+    <li><strong>Data &amp; Domain Modeling:</strong> Defined schemas for student cohorts, university admission criteria, career skill taxonomies, and interview rubrics.</li>
+    <li><strong>ML Pipeline Construction:</strong> Built <code>backend/ml_engine.py</code> to generate reproducible datasets on startup, train regression/classification models with an 80/20 train-test split, and expose evaluation metrics.</li>
+    <li><strong>REST API Layer:</strong> Implemented typed FastAPI routes in <code>backend/main.py</code> with input validation and multipart PDF upload support.</li>
+    <li><strong>Frontend Dashboard:</strong> Built modular React components for all 7 problem-statement capabilities behind a unified navigation shell.</li>
+    <li><strong>Containerization:</strong> Created a multi-stage <code>Dockerfile</code> compiling Next.js standalone output and bundling the FastAPI runtime.</li>
+  </ol>
+
+  <h2>07. AI/ML Model Details</h2>
+  <table>
+    <tr><th>Model</th><th>Algorithm</th><th>Features / Inputs</th><th>Outputs</th></tr>
+    <tr>
+      <td>Performance Regressor</td>
+      <td><code>RandomForestRegressor</code> (120 trees, max_depth=10)</td>
+      <td>Attendance %, Study Hours/wk, Previous GPA, Assignment Completion %, Quiz Avg, Tutoring Sessions</td>
+      <td>Predicted Final Score (0–100) &amp; Projected GPA</td>
+    </tr>
+    <tr>
+      <td>Academic Risk Classifier</td>
+      <td><code>RandomForestClassifier</code> (120 trees, max_depth=10)</td>
+      <td>Same 6 behavioral &amp; academic telemetry features</td>
+      <td>Risk Tier (Low / Medium / High) + Class Probabilities + Feature Importances</td>
+    </tr>
+    <tr>
+      <td>Career Recommender</td>
+      <td><code>TfidfVectorizer</code> (1–2 grams) + <code>RandomForestClassifier</code> (150 trees) + Skill Overlap</td>
+      <td>Skills text, Interests text, Math, Coding, Communication scores, GPA</td>
+      <td>Top 4 Career Tracks with Fit Score %, Salary, &amp; Skill Gaps</td>
+    </tr>
+    <tr>
+      <td>Resume &amp; Interview NLP</td>
+      <td>TF-IDF Cosine Similarity + Regex Structural &amp; Impact Parser</td>
+      <td>Resume text/PDF or Interview answer + Target role</td>
+      <td>ATS Score %, Semantic Match %, Action Verbs, Rubric Score (0–10)</td>
+    </tr>
+  </table>
+
+  <h2>08. Dataset Information</h2>
+  <ul>
+    <li><strong>Student Performance Dataset (<code>student_performance_dataset.csv</code>):</strong> 1,000 synthetic-realistic student records generated with controlled Gaussian noise (seed 42) across 6 numerical features, final score, and 3-class risk labels.</li>
+    <li><strong>Career Track Dataset (<code>career_dataset.csv</code>):</strong> 640 profiles spanning 8 career tracks (AI/ML Engineer, Full-Stack Developer, Data Scientist, Cloud &amp; DevOps, Cybersecurity Analyst, Product Manager, UI/UX Engineer, Quant/FinTech Analyst).</li>
+    <li><strong>Cohort &amp; Admissions Store (<code>students_cohort.json</code>, <code>admissions_programs.json</code>):</strong> Curated student records and 5 representative graduate/undergraduate degree programs with GPA, test score, and prerequisite metadata.</li>
+  </ul>
+
+  <h2>09. API Integrations</h2>
+  <table>
+    <tr><th>Method &amp; Endpoint</th><th>Module</th><th>Description</th></tr>
+    <tr><td><code>GET /health</code></td><td>System</td><td>Container health check endpoint</td></tr>
+    <tr><td><code>GET /api/models/metrics</code></td><td>Overview</td><td>Returns live R², MAE, classifier accuracies, and career tracks</td></tr>
+    <tr><td><code>POST /api/admission/evaluate</code></td><td>Admission Assistant</td><td>Scores admission probability and missing prerequisites</td></tr>
+    <tr><td><code>GET / POST /api/students</code></td><td>Student Management</td><td>Lists cohort records or adds a student with auto-risk tagging</td></tr>
+    <tr><td><code>POST /api/performance/predict</code></td><td>Performance Predictor</td><td>Predicts final score, GPA, risk tier, and interventions</td></tr>
+    <tr><td><code>POST /api/resume/analyze</code> &amp; <code>/upload</code></td><td>Resume Analyzer</td><td>Evaluates pasted text or uploaded PDF/TXT resumes</td></tr>
+    <tr><td><code>POST /api/career/recommend</code></td><td>Career Engine</td><td>Returns top 4 ranked career recommendations</td></tr>
+    <tr><td><code>POST /api/learning-path/generate</code></td><td>Learning Path</td><td>Generates week-by-week skill-gap roadmap</td></tr>
+    <tr><td><code>GET /api/interview/questions</code> &amp; <code>POST /evaluate</code></td><td>Interview Prep</td><td>Fetches role prompts and scores candidate responses</td></tr>
+  </table>
+
+  <h2>10. Screenshots of the Application</h2>
+  <div class="screenshot-placeholder">
+    <strong>Cloud Deployment Pending:</strong> Live application screenshots will be captured directly from the deployed Cloud Run URL once GitHub push and Cloud Run authentication are completed.
+  </div>
+
+  <h2>11. Challenges Faced</h2>
+  <ul>
+    <li><strong>Cross-Service Routing in Serverless Containers:</strong> Cloud Run exposes a single HTTP port (<code>8080</code>). We solved this by configuring Next.js <code>rewrites()</code> to proxy <code>/api/ml/*</code> internally to FastAPI on <code>127.0.0.1:8000</code> inside one container.</li>
+    <li><strong>PDF Text Extraction Reliability:</strong> Resumes vary widely in formatting; integrating <code>pypdf</code> alongside plain-text fallback ensures reliable parsing without heavy OCR dependencies.</li>
+    <li><strong>Balanced Scoring Across Heterogeneous Inputs:</strong> Combining TF-IDF semantic similarity with explicit skill-set overlap prevented short resumes or sparse skill lists from skewing career recommendations.</li>
+  </ul>
+
+  <h2>12. Future Enhancements</h2>
+  <ul>
+    <li><strong>LLM Integration (Gemini API):</strong> Upgrade interview coaching and SOP feedback with conversational generative AI follow-ups.</li>
+    <li><strong>Persistent Cloud Database:</strong> Migrate JSON cohort storage to Cloud SQL (PostgreSQL) or Firestore with OAuth2/SSO authentication.</li>
+    <li><strong>LMS &amp; GitHub Integration:</strong> Sync real-time assignment grades from Canvas/Moodle and verify portfolio milestones via GitHub APIs.</li>
+  </ul>
+</body>
+</html>
