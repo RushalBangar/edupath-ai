@@ -27,7 +27,8 @@ COPY --from=frontend-builder /app/frontend/.next/static ./frontend/.next/static
 
 ENV NODE_ENV=production
 ENV PORT=8080
+ENV HOSTNAME=0.0.0.0
 ENV BACKEND_URL=http://127.0.0.1:8000
 EXPOSE 8080
 
-CMD ["sh", "-c", "uvicorn main:app --app-dir /app/backend --host 127.0.0.1 --port 8000 & node /app/frontend/server.js"]
+CMD ["sh", "-c", "uvicorn main:app --app-dir /app/backend --host 127.0.0.1 --port 8000 & HOSTNAME=0.0.0.0 node /app/frontend/server.js"]
