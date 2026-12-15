@@ -74,15 +74,36 @@
       margin: 12px 0;
       page-break-inside: avoid;
     }
-    .screenshot-placeholder {
-      border: 1.5px dashed #94a3b8;
-      background: #f8fafc;
+    .screenshot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .screenshot-card {
+      border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 20px;
+      background: #ffffff;
+      padding: 8px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .screenshot-card.featured {
+      grid-column: 1 / -1;
+    }
+    .screenshot-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 4px;
+      border: 1px solid #e2e8f0;
+    }
+    .screenshot-caption {
+      margin-top: 6px;
+      font-size: 8.5pt;
+      color: #475569;
       text-align: center;
-      color: #64748b;
-      font-size: 9.5pt;
-      margin: 10px 0;
+      font-weight: 600;
     }
   </style>
 </head>
@@ -237,8 +258,39 @@
       For example, a live request to <code>/api/ml/api/performance/predict</code> (90% attendance, 20 hrs/wk study, 3.6 GPA, 92% assignments, 88% quiz avg) returned <strong>99.2% Predicted Score</strong>, <strong>3.97 Projected GPA</strong>, and <strong>Low Risk (1.0 probability)</strong>.
     </p>
   </div>
-  <div class="screenshot-placeholder">
-    <em>Tip before uploading:</em> Open <a href="https://edupath-ai-xg3j.onrender.com">https://edupath-ai-xg3j.onrender.com</a> in your browser to take &amp; paste screenshots of any specific tabs you want to highlight for the jury.
+  <div class="screenshot-grid">
+    <div class="screenshot-card featured">
+      <img src="screenshots/overview.png" alt="EduPathAI Overview Dashboard" />
+      <div class="screenshot-caption">Fig 1. Platform Overview — Live ML Model Metrics &amp; Cohort Risk Distribution</div>
+    </div>
+    <div class="screenshot-card">
+      <img src="screenshots/admission.png" alt="AI Admission Assistant" />
+      <div class="screenshot-caption">Fig 2. AI Admission Assistant (Safe / Target / Reach Scoring)</div>
+    </div>
+    <div class="screenshot-card">
+      <img src="screenshots/students.png" alt="Smart Student Management" />
+      <div class="screenshot-caption">Fig 3. Smart Student Management &amp; Cohort Risk Flags</div>
+    </div>
+    <div class="screenshot-card">
+      <img src="screenshots/performance.png" alt="Student Performance Predictor" />
+      <div class="screenshot-caption">Fig 4. Student Performance Predictor &amp; Feature Importances</div>
+    </div>
+    <div class="screenshot-card">
+      <img src="screenshots/resume.png" alt="AI Resume Analyzer" />
+      <div class="screenshot-caption">Fig 5. AI Resume Analyzer (ATS Score &amp; TF-IDF Semantic Match)</div>
+    </div>
+    <div class="screenshot-card">
+      <img src="screenshots/career.png" alt="Career Recommendation Engine" />
+      <div class="screenshot-caption">Fig 6. Career Recommendation Engine (Multi-Class ML Ranking)</div>
+    </div>
+    <div class="screenshot-card">
+      <img src="screenshots/learning.png" alt="Personalized Learning Path Generator" />
+      <div class="screenshot-caption">Fig 7. Personalized Learning Path Generator</div>
+    </div>
+    <div class="screenshot-card featured">
+      <img src="screenshots/interview.png" alt="AI Interview Preparation Assistant" />
+      <div class="screenshot-caption">Fig 8. AI Interview Preparation Assistant &amp; Automated Rubric Scoring</div>
+    </div>
   </div>
 
   <h2>11. Challenges Faced</h2>
