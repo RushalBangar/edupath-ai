@@ -138,13 +138,13 @@ export default function OverviewModule({
           <div className="flex shrink-0 gap-3">
             <button
               onClick={() => onNavigate("performance")}
-              className="rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 shadow hover:bg-indigo-50 transition cursor-pointer"
+              className="rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 shadow hover:bg-indigo-50 active:scale-[0.98] transition cursor-pointer"
             >
               Run ML Predictor
             </button>
             <button
               onClick={() => onNavigate("resume")}
-              className="rounded-xl bg-indigo-900/40 border border-white/25 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-900/60 transition cursor-pointer"
+              className="rounded-xl bg-indigo-900/40 border border-white/25 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-900/60 active:scale-[0.98] transition cursor-pointer"
             >
               Analyze Resume
             </button>
@@ -160,7 +160,11 @@ export default function OverviewModule({
             <Activity className="h-4 w-4 text-indigo-600" />
           </div>
           <p className="mt-2 text-2xl font-bold text-slate-900">
-            {perf ? perf.r2_score.toFixed(3) : "—"}
+            {perf ? (
+              perf.r2_score.toFixed(3)
+            ) : (
+              <span className="inline-block h-7 w-16 animate-pulse rounded-md bg-slate-200 align-middle" />
+            )}
           </p>
           <p className="mt-1 text-xs text-slate-500">
             MAE: {perf ? `${perf.mae} pts` : "—"} · {perf?.dataset_rows ?? 1000} records
@@ -173,7 +177,11 @@ export default function OverviewModule({
             <Award className="h-4 w-4 text-emerald-600" />
           </div>
           <p className="mt-2 text-2xl font-bold text-slate-900">
-            {perf ? `${(perf.risk_accuracy * 100).toFixed(1)}%` : "—"}
+            {perf ? (
+              `${(perf.risk_accuracy * 100).toFixed(1)}%`
+            ) : (
+              <span className="inline-block h-7 w-16 animate-pulse rounded-md bg-slate-200 align-middle" />
+            )}
           </p>
           <p className="mt-1 text-xs text-slate-500">RandomForestClassifier (120 trees)</p>
         </div>
@@ -184,7 +192,11 @@ export default function OverviewModule({
             <Briefcase className="h-4 w-4 text-blue-600" />
           </div>
           <p className="mt-2 text-2xl font-bold text-slate-900">
-            {career ? `${(career.accuracy * 100).toFixed(1)}%` : "—"}
+            {career ? (
+              `${(career.accuracy * 100).toFixed(1)}%`
+            ) : (
+              <span className="inline-block h-7 w-16 animate-pulse rounded-md bg-slate-200 align-middle" />
+            )}
           </p>
           <p className="mt-1 text-xs text-slate-500">
             TF-IDF + RF across {career?.num_tracks ?? 8} tracks
@@ -227,15 +239,15 @@ export default function OverviewModule({
           </div>
           <div className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-slate-100">
             <div
-              className="bg-emerald-500 transition-all"
+              className="bg-emerald-500 transition-all duration-500 ease-out"
               style={{ width: `${(lowCount / studentCount) * 100}%` }}
             />
             <div
-              className="bg-amber-400 transition-all"
+              className="bg-amber-400 transition-all duration-500 ease-out"
               style={{ width: `${(medCount / studentCount) * 100}%` }}
             />
             <div
-              className="bg-rose-500 transition-all"
+              className="bg-rose-500 transition-all duration-500 ease-out"
               style={{ width: `${(highCount / studentCount) * 100}%` }}
             />
           </div>
@@ -254,24 +266,25 @@ export default function OverviewModule({
               <button
                 key={m.id}
                 onClick={() => onNavigate(m.id)}
-                className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-indigo-300 hover:shadow-md cursor-pointer"
+                className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md active:scale-[0.99] cursor-pointer"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <div className="rounded-lg bg-indigo-50 p-2.5 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition">
+                    <div className="rounded-lg bg-indigo-50 p-2.5 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors duration-200">
                       <Icon className="h-5 w-5" />
                     </div>
                     <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
                       {m.badge}
                     </span>
                   </div>
-                  <h4 className="mt-4 font-semibold text-slate-900 group-hover:text-indigo-700">
+                  <h4 className="mt-4 font-semibold text-slate-900 group-hover:text-indigo-700 transition-colors">
                     {m.title}
                   </h4>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{m.desc}</p>
                 </div>
-                <div className="mt-4 text-xs font-semibold text-indigo-600">
-                  Open module →
+                <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600">
+                  <span>Open module</span>
+                  <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
                 </div>
               </button>
             );

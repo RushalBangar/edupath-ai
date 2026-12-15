@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { BookOpen, Clock, CheckCircle2 } from "lucide-react";
+import { BookOpen, Clock, CheckCircle2, Loader2 } from "lucide-react";
 import { apiPost } from "@/lib/api";
 
 interface RoadmapStep {
@@ -87,14 +87,14 @@ export default function LearningPathModule({
 
       <form
         onSubmit={handleGenerate}
-        className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-4"
+        className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-12"
       >
-        <div>
+        <div className="md:col-span-3">
           <label className="block text-xs font-semibold text-slate-600">Target Career</label>
           <select
             value={targetRole}
             onChange={(e) => setTargetRole(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none transition"
           >
             {roles.map((r) => (
               <option key={r} value={r}>
@@ -104,7 +104,7 @@ export default function LearningPathModule({
           </select>
         </div>
 
-        <div className="md:col-span-2">
+        <div className="md:col-span-4">
           <label className="block text-xs font-semibold text-slate-600">
             Skills You Already Have (comma-separated)
           </label>
@@ -112,32 +112,34 @@ export default function LearningPathModule({
             type="text"
             value={currentSkills}
             onChange={(e) => setCurrentSkills(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none transition"
           />
         </div>
 
-        <div className="flex flex-col justify-between">
+        <div className="md:col-span-3 flex flex-col justify-center">
           <label className="flex justify-between text-xs font-semibold text-slate-600">
             <span>Weekly Study Time</span>
             <span className="text-indigo-600">{hoursPerWeek} hrs/wk</span>
           </label>
-          <div className="flex items-center gap-2 mt-1.5">
-            <input
-              type="range"
-              min="4"
-              max="35"
-              value={hoursPerWeek}
-              onChange={(e) => setHoursPerWeek(Number(e.target.value))}
-              className="w-full accent-indigo-600"
-            />
-            <button
-              type="submit"
-              disabled={loading}
-              className="shrink-0 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 cursor-pointer"
-            >
-              {loading ? "..." : "Generate"}
-            </button>
-          </div>
+          <input
+            type="range"
+            min="4"
+            max="35"
+            value={hoursPerWeek}
+            onChange={(e) => setHoursPerWeek(Number(e.target.value))}
+            className="mt-3 w-full accent-indigo-600"
+          />
+        </div>
+
+        <div className="md:col-span-2 flex items-end">
+          <button
+            type="submit"
+            disabled={loading}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-50 transition cursor-pointer"
+          >
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+            {loading ? "Building..." : "Generate"}
+          </button>
         </div>
       </form>
 
@@ -167,7 +169,7 @@ export default function LearningPathModule({
             {plan.roadmap.map((step) => (
               <div
                 key={step.week}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between"
+                className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
               >
                 <div>
                   <div className="flex items-center justify-between">

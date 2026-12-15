@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Activity, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Activity, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { apiPost } from "@/lib/api";
 
 interface PerfResult {
@@ -217,8 +217,9 @@ export default function PerformanceModule() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-indigo-700 disabled:opacity-50 transition cursor-pointer"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-50 transition cursor-pointer"
           >
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             {loading ? "Predicting..." : "Predict Student Outcome"}
           </button>
         </form>
@@ -276,7 +277,7 @@ export default function PerformanceModule() {
                         </div>
                         <div className="mt-1.5 h-2 w-full rounded-full bg-slate-200">
                           <div
-                            className={`h-full rounded-full ${barColor} transition-all`}
+                            className={`h-full rounded-full ${barColor} transition-all duration-500 ease-out`}
                             style={{ width: `${prob}%` }}
                           />
                         </div>

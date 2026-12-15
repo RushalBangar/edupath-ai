@@ -100,8 +100,15 @@ export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-slate-50">
       {/* Sidebar */}
-      {navOpen && (
-        <aside className="w-full lg:w-64 shrink-0 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200 bg-white">
+      <aside
+        aria-hidden={!navOpen}
+        className={`shrink-0 flex flex-col border-slate-200 bg-white transition-all duration-300 ease-in-out overflow-hidden ${
+          navOpen
+            ? "w-full lg:w-64 border-b lg:border-b-0 lg:border-r opacity-100"
+            : "hidden lg:flex lg:w-0 lg:border-r-0 opacity-0 pointer-events-none"
+        }`}
+      >
+        <div className="w-full lg:w-64 flex flex-col flex-1">
           <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
@@ -112,15 +119,32 @@ export default function HomePage() {
                 <p className="text-[11px] text-slate-500">Education & Career AI</p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setNavOpen(false)}
-              title="Close navigation"
-              aria-label="Close navigation"
-              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
-            >
-              <PanelLeftClose className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-2">
+              <span
+                className="inline-flex lg:hidden items-center gap-1.5 rounded-full bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-600"
+                title={`ML Engine: ${backendStatus}`}
+              >
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    backendStatus === "online"
+                      ? "bg-emerald-500"
+                      : backendStatus === "connecting"
+                      ? "bg-amber-400 animate-pulse"
+                      : "bg-rose-500"
+                  }`}
+                />
+                {backendStatus === "online" ? "Online" : backendStatus === "connecting" ? "..." : "Offline"}
+              </span>
+              <button
+                type="button"
+                onClick={() => setNavOpen(false)}
+                title="Close navigation"
+                aria-label="Close navigation"
+                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 active:scale-95 cursor-pointer"
+              >
+                <PanelLeftClose className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
           <nav className="flex lg:flex-col gap-1 overflow-x-auto p-3">
@@ -131,13 +155,13 @@ export default function HomePage() {
                 <button
                   key={item.id}
                   onClick={() => setActive(item.id)}
-                  className={`flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium transition cursor-pointer ${
+                  className={`flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 cursor-pointer active:scale-[0.98] ${
                     isActive
-                      ? "bg-indigo-50 text-indigo-700 font-semibold"
+                      ? "bg-indigo-50 text-indigo-700 font-semibold shadow-xs"
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                   }`}
                 >
-                  <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-indigo-600" : "text-slate-400"}`} />
+                  <Icon className={`h-4 w-4 shrink-0 transition-colors ${isActive ? "text-indigo-600" : "text-slate-400"}`} />
                   <span>{item.label}</span>
                 </button>
               );
@@ -151,7 +175,7 @@ export default function HomePage() {
                   backendStatus === "online"
                     ? "bg-emerald-500"
                     : backendStatus === "connecting"
-                    ? "bg-amber-400"
+                    ? "bg-amber-400 animate-pulse"
                     : "bg-rose-500"
                 }`}
               />
@@ -161,52 +185,54 @@ export default function HomePage() {
             </div>
             <p className="mt-1 text-[11px] text-slate-400">FastAPI + scikit-learn</p>
           </div>
-        </aside>
-      )}
+        </div>
+      </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-5 md:p-8 max-w-7xl mx-auto w-full">
+      <main className="flex-1 p-5 md:p-8 max-w-7xl mx-auto w-full min-w-0">
         {!navOpen && (
-          <div className="mb-4">
+          <div className="mb-4 animate-fade-slide-up">
             <button
               type="button"
               onClick={() => setNavOpen(true)}
               title="Open navigation"
               aria-label="Open navigation"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-100 hover:text-slate-900 active:scale-[0.98] cursor-pointer"
             >
               <PanelLeftOpen className="h-4 w-4 text-indigo-600" />
               <span>Navigation</span>
             </button>
           </div>
         )}
-        {active === "overview" && (
-          <OverviewModule
-            metrics={metrics}
-            students={students}
-            onNavigate={setActive}
-          />
-        )}
-        {active === "admission" && <AdmissionModule />}
-        {active === "students" && (
-          <StudentsModule
-            students={students}
-            onStudentAdded={(s) => setStudents((prev) => [s, ...prev])}
-          />
-        )}
-        {active === "performance" && <PerformanceModule />}
-        {active === "resume" && (
-          <ResumeModule roles={roles} onSendToLearningPath={handleSendToLearningPath} />
-        )}
-        {active === "career" && <CareerModule onSelectTrack={handleSendToLearningPath} />}
-        {active === "learning" && (
-          <LearningPathModule
-            roles={roles}
-            initialRole={learningSeed.role}
-            initialSkills={learningSeed.skills}
-          />
-        )}
-        {active === "interview" && <InterviewModule roles={roles} />}
+        <div key={active} className="animate-fade-slide-up">
+          {active === "overview" && (
+            <OverviewModule
+              metrics={metrics}
+              students={students}
+              onNavigate={setActive}
+            />
+          )}
+          {active === "admission" && <AdmissionModule />}
+          {active === "students" && (
+            <StudentsModule
+              students={students}
+              onStudentAdded={(s) => setStudents((prev) => [s, ...prev])}
+            />
+          )}
+          {active === "performance" && <PerformanceModule />}
+          {active === "resume" && (
+            <ResumeModule roles={roles} onSendToLearningPath={handleSendToLearningPath} />
+          )}
+          {active === "career" && <CareerModule onSelectTrack={handleSendToLearningPath} />}
+          {active === "learning" && (
+            <LearningPathModule
+              roles={roles}
+              initialRole={learningSeed.role}
+              initialSkills={learningSeed.skills}
+            />
+          )}
+          {active === "interview" && <InterviewModule roles={roles} />}
+        </div>
       </main>
     </div>
   );

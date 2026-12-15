@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { FileSearch, CheckCircle2, XCircle, Upload, ArrowRight } from "lucide-react";
+import { FileSearch, CheckCircle2, XCircle, Upload, ArrowRight, Loader2 } from "lucide-react";
 import { apiPost, apiUpload } from "@/lib/api";
 
 interface ResumeResult {
@@ -168,7 +168,7 @@ export default function ResumeModule({
               <select
                 value={targetRole}
                 onChange={(e) => setTargetRole(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none transition"
               >
                 {roles.map((r) => (
                   <option key={r} value={r}>
@@ -194,15 +194,16 @@ export default function ResumeModule({
               rows={12}
               value={resumeText}
               onChange={(e) => setResumeText(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-slate-300 p-3 font-mono text-xs focus:border-indigo-500 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-slate-300 p-3 font-mono text-xs focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none transition"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-indigo-700 disabled:opacity-50 transition cursor-pointer"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-50 transition cursor-pointer"
           >
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             {loading ? "Analyzing..." : "Analyze Resume"}
           </button>
         </form>
@@ -210,9 +211,9 @@ export default function ResumeModule({
         <div className="space-y-4 lg:col-span-6">
           {result ? (
             <>
-              <div className="grid grid-cols-3 gap-3">
-                <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
-                  <svg className="h-20 w-20 -rotate-90 shrink-0" viewBox="0 0 88 88">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm min-w-0">
+                  <svg className="h-14 w-14 -rotate-90 shrink-0" viewBox="0 0 88 88">
                     <circle
                       cx="44"
                       cy="44"
@@ -231,11 +232,12 @@ export default function ResumeModule({
                       strokeDasharray={circumference}
                       strokeDashoffset={strokeDashoffset}
                       strokeLinecap="round"
+                      className="transition-all duration-700 ease-out"
                     />
                   </svg>
-                  <div>
-                    <span className="text-[11px] text-slate-500">ATS Score</span>
-                    <p className="text-xl font-bold text-slate-900">{result.ats_score}%</p>
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-medium text-slate-500">ATS Score</span>
+                    <p className="text-2xl font-bold text-slate-900 truncate">{result.ats_score}%</p>
                   </div>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">

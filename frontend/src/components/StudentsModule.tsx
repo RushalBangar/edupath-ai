@@ -77,7 +77,7 @@ export default function StudentsModule({ students, onStudentAdded }: StudentsPro
 
         <button
           onClick={() => setShowAdd(!showAdd)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-indigo-700 transition cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-indigo-700 active:scale-[0.98] transition cursor-pointer"
         >
           <Plus className="h-4 w-4" /> Add Student
         </button>
@@ -86,20 +86,20 @@ export default function StudentsModule({ students, onStudentAdded }: StudentsPro
       {showAdd && (
         <form
           onSubmit={handleAdd}
-          className="grid grid-cols-1 gap-3 rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 sm:grid-cols-2 lg:grid-cols-4"
+          className="animate-fade-slide-up grid grid-cols-1 gap-3 rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 sm:grid-cols-2 lg:grid-cols-4"
         >
           <input
             required
             placeholder="Full Name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none transition"
           />
           <input
             placeholder="Program"
             value={program}
             onChange={(e) => setProgram(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none transition"
           />
           <input
             type="number"
@@ -109,7 +109,7 @@ export default function StudentsModule({ students, onStudentAdded }: StudentsPro
             placeholder="GPA"
             value={gpa}
             onChange={(e) => setGpa(parseFloat(e.target.value))}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none transition"
           />
           <input
             type="number"
@@ -118,7 +118,7 @@ export default function StudentsModule({ students, onStudentAdded }: StudentsPro
             placeholder="Attendance %"
             value={attendance}
             onChange={(e) => setAttendance(parseFloat(e.target.value))}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none transition"
           />
           <input
             type="number"
@@ -127,7 +127,7 @@ export default function StudentsModule({ students, onStudentAdded }: StudentsPro
             placeholder="Semester"
             value={semester}
             onChange={(e) => setSemester(parseInt(e.target.value, 10))}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none transition"
           />
           <input
             type="number"
@@ -136,17 +136,17 @@ export default function StudentsModule({ students, onStudentAdded }: StudentsPro
             placeholder="Study Hours / Wk"
             value={studyHours}
             onChange={(e) => setStudyHours(parseFloat(e.target.value))}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none transition"
           />
           <input
             placeholder="Target Career"
             value={targetCareer}
             onChange={(e) => setTargetCareer(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none transition"
           />
           <button
             type="submit"
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 cursor-pointer"
+            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 active:scale-[0.98] transition cursor-pointer"
           >
             Save Student
           </button>
@@ -161,10 +161,10 @@ export default function StudentsModule({ students, onStudentAdded }: StudentsPro
             placeholder="Search by name, ID, or program..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none transition"
           />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {["All", "Low", "Medium", "High"].map((tier) => (
             <button
               key={tier}
@@ -195,34 +195,42 @@ export default function StudentsModule({ students, onStudentAdded }: StudentsPro
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {filtered.map((s) => {
-              const badge =
-                s.risk === "Low"
-                  ? "bg-emerald-100 text-emerald-800"
-                  : s.risk === "Medium"
-                  ? "bg-amber-100 text-amber-800"
-                  : "bg-rose-100 text-rose-800";
-              return (
-                <tr key={s.id} className="hover:bg-slate-50/70">
-                  <td className="px-4 py-3">
-                    <div className="font-semibold text-slate-900">{s.name}</div>
-                    <div className="text-xs text-slate-400">
-                      {s.id} · Sem {s.semester}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 text-slate-600">{s.program}</td>
-                  <td className="px-4 py-3 font-semibold text-slate-900">{s.gpa.toFixed(2)}</td>
-                  <td className="px-4 py-3 text-slate-600">{s.attendance}%</td>
-                  <td className="px-4 py-3 text-slate-600">{s.study_hours}h</td>
-                  <td className="px-4 py-3 text-slate-600">{s.target_career}</td>
-                  <td className="px-4 py-3">
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge}`}>
-                      {s.risk} Risk
-                    </span>
-                  </td>
-                </tr>
-              );
-            })}
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="px-4 py-10 text-center text-sm text-slate-500">
+                  No matching students found. Try adjusting your search or risk filter.
+                </td>
+              </tr>
+            ) : (
+              filtered.map((s) => {
+                const badge =
+                  s.risk === "Low"
+                    ? "bg-emerald-100 text-emerald-800"
+                    : s.risk === "Medium"
+                    ? "bg-amber-100 text-amber-800"
+                    : "bg-rose-100 text-rose-800";
+                return (
+                  <tr key={s.id} className="transition-colors hover:bg-slate-50/80">
+                    <td className="px-4 py-3">
+                      <div className="font-semibold text-slate-900">{s.name}</div>
+                      <div className="text-xs text-slate-400">
+                        {s.id} · Sem {s.semester}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-slate-600">{s.program}</td>
+                    <td className="px-4 py-3 font-semibold text-slate-900">{s.gpa.toFixed(2)}</td>
+                    <td className="px-4 py-3 text-slate-600">{s.attendance}%</td>
+                    <td className="px-4 py-3 text-slate-600">{s.study_hours}h</td>
+                    <td className="px-4 py-3 text-slate-600">{s.target_career}</td>
+                    <td className="px-4 py-3">
+                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge}`}>
+                        {s.risk} Risk
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         </table>
       </div>
