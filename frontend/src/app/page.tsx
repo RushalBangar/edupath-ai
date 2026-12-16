@@ -8,6 +8,7 @@ import {
   FileSearch,
   GraduationCap,
   LayoutDashboard,
+  Loader2,
   LogOut,
   MessageSquareCode,
   PanelLeftClose,
@@ -21,6 +22,7 @@ import OverviewModule, { ModuleId } from "@/components/OverviewModule";
 import AdmissionModule from "@/components/AdmissionModule";
 import StudentsModule, { AuthUser, StudentRecord } from "@/components/StudentsModule";
 import AuthModal, { PortalRole } from "@/components/AuthModal";
+import LoginPage from "@/components/LoginPage";
 import PerformanceModule from "@/components/PerformanceModule";
 import ResumeModule from "@/components/ResumeModule";
 import CareerModule from "@/components/CareerModule";
@@ -65,6 +67,7 @@ export default function HomePage() {
   const [metrics, setMetrics] = useState<MetricsResponse | null>(null);
   const [students, setStudents] = useState<StudentRecord[]>([]);
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [authChecking, setAuthChecking] = useState(true);
   const [authOpen, setAuthOpen] = useState(false);
   const [authPortal, setAuthPortal] = useState<PortalRole>("staff");
   const [learningSeed, setLearningSeed] = useState<{ role?: string; skills?: string[] }>({});
@@ -85,12 +88,14 @@ export default function HomePage() {
   const handleAuthSuccess = (loggedInUser: AuthUser, loadedStudents: StudentRecord[]) => {
     setUser(loggedInUser);
     setStudents(loadedStudents);
+    setActive("overview");
   };
 
   const handleLogout = () => {
     setAuthToken(null);
     setUser(null);
     setStudents([]);
+    setActive("overview");
   };
 
   useEffect(() => {
@@ -116,7 +121,12 @@ export default function HomePage() {
           setAuthToken(null);
           setUser(null);
           setStudents([]);
+        })
+        .finally(() => {
+          setAuthChecking(false);
         });
+    } else {
+      setAuthChecking(false);
     }
   }, []);
 
@@ -130,6 +140,31 @@ export default function HomePage() {
     "UI / UX Engineer",
     "Quantitative / FinTech Analyst",
   ];
+
+  const visibleNavItems =
+    user?.role === "staff"
+      ? NAV_ITEMS
+      : NAV_ITEMS.filter((item) => item.id !== "students");
+
+  if (authChecking) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <div className="flex flex-col items-center gap-3 text-slate-500">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md">
+            <Sparkles className="h-6 w-6" />
+          </div>
+          <div className="flex items-center gap-2 text-sm font-medium text-slate-600">
+            <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+            <span>Loading EduPathAI Portal...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LoginPage backendStatus={backendStatus} onAuthSuccess={handleAuthSuccess} />;
+  }
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-slate-50">
@@ -182,10 +217,35 @@ export default function HomePage() {
           </div>
 
           <nav className="flex lg:flex-col gap-1 overflow-x-auto p-3">
-            {NAV_ITEMS.map((item) => {
+            {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const isActive = active === item.id;
-              return (
+              const visibleNavItems =
+    user?.role === "staff"
+      ? NAV_ITEMS
+      : NAV_ITEMS.filter((item) => item.id !== "students");
+
+  if (authChecking) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <div className="flex flex-col items-center gap-3 text-slate-500">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md">
+            <Sparkles className="h-6 w-6" />
+          </div>
+          <div className="flex items-center gap-2 text-sm font-medium text-slate-600">
+            <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+            <span>Loading EduPathAI Portal...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LoginPage backendStatus={backendStatus} onAuthSuccess={handleAuthSuccess} />;
+  }
+
+  return (
                 <button
                   key={item.id}
                   onClick={() => setActive(item.id)}
