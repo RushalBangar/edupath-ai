@@ -40,6 +40,7 @@ interface OverviewProps {
     };
   } | null;
   students: { gpa: number; attendance: number; risk: "Low" | "Medium" | "High" }[];
+  isAuthenticated: boolean;
   onNavigate: (id: ModuleId) => void;
 }
 
@@ -104,6 +105,7 @@ const MODULES: {
 export default function OverviewModule({
   metrics,
   students,
+  isAuthenticated,
   onNavigate,
 }: OverviewProps) {
   const perf = metrics?.student_performance_model;
@@ -208,9 +210,13 @@ export default function OverviewModule({
             <span>Managed Student Cohort</span>
             <Users className="h-4 w-4 text-teal-600" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">{studentCount}</p>
+          <p className="mt-2 text-2xl font-bold text-slate-900">
+            {isAuthenticated ? studentCount : "Protected"}
+          </p>
           <p className="mt-1 text-xs text-slate-500">
-            Avg GPA: {avgGpa} · Avg Att: {avgAtt}%
+            {isAuthenticated
+              ? `Avg GPA: ${avgGpa} · Avg Att: ${avgAtt}%`
+              : "Staff sign-in required"}
           </p>
         </div>
       </div>

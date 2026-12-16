@@ -9,11 +9,12 @@ import io
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 
+from auth import authenticate_user, create_access_token, require_auth
 from db import (
     create_student as db_create_student,
     ensure_schema_and_seed,
@@ -92,6 +93,11 @@ class StudentCreateRequest(BaseModel):
     target_career: str = "AI / ML Engineer"
 
 
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
 class InterviewEvaluateRequest(BaseModel):
     role: str = "AI / ML Engineer"
     question_id: str
@@ -122,13 +128,34 @@ def get_model_metrics() -> dict[str, Any]:
     }
 
 
+@app.post("/api/auth/login")
+def login(req: LoginRequest) -> dict[str, Any]:
+    user = authenticate_user(req.email, req.password)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
+    return {
+        "access_token": create_access_token(user),
+        "token_type": "bearer",
+        "user": user,
+    }
+
+
+@app.get("/api/auth/me")
+def get_me(user: dict[str, Any] = Depends(require_auth)) -> dict[str, Any]:
+    return {
+        "email": user["sub"],
+        "name": user["name"],
+        "role": user["role"],
+    }
+
+
 @app.get("/api/students")
-def list_students() -> list[dict[str, Any]]:
+def list_students(_: dict[str, Any] = Depends(require_auth)) -> list[dict[str, Any]]:
     return db_list_students(DATA_DIR / "students_cohort.json")
 
 
 @app.get("/api/students/summary")
-def students_summary() -> dict[str, Any]:
+def students_summary(_: dict[str, Any] = Depends(require_auth)) -> dict[str, Any]:
     students = db_list_students(DATA_DIR / "students_cohort.json")
     total = len(students)
     if total == 0:
@@ -147,7 +174,10 @@ def students_summary() -> dict[str, Any]:
 
 
 @app.post("/api/students")
-def add_student(req: StudentCreateRequest) -> dict[str, Any]:
+def add_student(
+    req: StudentCreateRequest,
+    _: dict[str, Any] = Depends(require_auth),
+) -> dict[str, Any]:
     risk = "Low"
     if req.gpa < 2.7 or req.attendance < 70:
         risk = "High"

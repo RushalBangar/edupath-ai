@@ -14,10 +14,10 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { apiGet } from "@/lib/api";
+import { apiGet, getAuthToken, setAuthToken } from "@/lib/api";
 import OverviewModule, { ModuleId } from "@/components/OverviewModule";
 import AdmissionModule from "@/components/AdmissionModule";
-import StudentsModule, { StudentRecord } from "@/components/StudentsModule";
+import StudentsModule, { AuthUser, StudentRecord } from "@/components/StudentsModule";
 import PerformanceModule from "@/components/PerformanceModule";
 import ResumeModule from "@/components/ResumeModule";
 import CareerModule from "@/components/CareerModule";
@@ -61,6 +61,7 @@ export default function HomePage() {
   const [navOpen, setNavOpen] = useState(true);
   const [metrics, setMetrics] = useState<MetricsResponse | null>(null);
   const [students, setStudents] = useState<StudentRecord[]>([]);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [learningSeed, setLearningSeed] = useState<{ role?: string; skills?: string[] }>({});
   const [backendStatus, setBackendStatus] = useState<"connecting" | "online" | "offline">(
     "connecting"
@@ -71,19 +72,42 @@ export default function HomePage() {
     setActive("learning");
   };
 
+  const handleAuthSuccess = (loggedInUser: AuthUser, loadedStudents: StudentRecord[]) => {
+    setUser(loggedInUser);
+    setStudents(loadedStudents);
+  };
+
+  const handleLogout = () => {
+    setAuthToken(null);
+    setUser(null);
+    setStudents([]);
+  };
+
   useEffect(() => {
-    Promise.all([
-      apiGet<MetricsResponse>("/api/models/metrics"),
-      apiGet<StudentRecord[]>("/api/students"),
-    ])
-      .then(([m, s]) => {
+    apiGet<MetricsResponse>("/api/models/metrics")
+      .then((m) => {
         setMetrics(m);
-        setStudents(s);
         setBackendStatus("online");
       })
       .catch(() => {
         setBackendStatus("offline");
       });
+
+    if (getAuthToken()) {
+      Promise.all([
+        apiGet<AuthUser>("/api/auth/me"),
+        apiGet<StudentRecord[]>("/api/students"),
+      ])
+        .then(([me, list]) => {
+          setUser(me);
+          setStudents(list);
+        })
+        .catch(() => {
+          setAuthToken(null);
+          setUser(null);
+          setStudents([]);
+        });
+    }
   }, []);
 
   const roles = metrics?.available_career_tracks ?? [
@@ -209,6 +233,7 @@ export default function HomePage() {
             <OverviewModule
               metrics={metrics}
               students={students}
+              isAuthenticated={Boolean(user)}
               onNavigate={setActive}
             />
           )}
@@ -216,6 +241,10 @@ export default function HomePage() {
           {active === "students" && (
             <StudentsModule
               students={students}
+              isAuthenticated={Boolean(user)}
+              user={user}
+              onAuthSuccess={handleAuthSuccess}
+              onLogout={handleLogout}
               onStudentAdded={(s) => setStudents((prev) => [s, ...prev])}
             />
           )}
