@@ -3,6 +3,9 @@
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
+  --font-inter: "Inter";
+  --font-space-grotesk: "Space Grotesk";
+  --font-ibm-plex-mono: "IBM Plex Mono";
 }
 
 body {
