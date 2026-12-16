@@ -99,25 +99,53 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
       {/* Atmospheric Glassmorphic Light-Field Backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 transition-all duration-700"
         style={{
-          background:
-            "radial-gradient(circle at 12% 18%, rgba(202, 211, 255, 0.72) 0%, transparent 42%), radial-gradient(circle at 86% 16%, rgba(134, 242, 228, 0.55) 0%, transparent 40%), radial-gradient(circle at 52% 88%, rgba(0, 55, 176, 0.14) 0%, transparent 48%), radial-gradient(circle at 18% 82%, rgba(13, 148, 136, 0.14) 0%, transparent 42%), linear-gradient(135deg, #F7FAFE 0%, #EEF3FB 50%, #EDF7F6 100%)",
+          background: isStaff
+            ? "radial-gradient(circle at 14% 20%, rgba(183, 196, 255, 0.78) 0%, transparent 45%), radial-gradient(circle at 86% 18%, rgba(202, 211, 255, 0.62) 0%, transparent 42%), radial-gradient(circle at 50% 90%, rgba(0, 55, 176, 0.18) 0%, transparent 50%), linear-gradient(135deg, #F7FAFE 0%, #EBF1FC 55%, #F1F4F8 100%)"
+            : "radial-gradient(circle at 12% 18%, rgba(202, 211, 255, 0.72) 0%, transparent 42%), radial-gradient(circle at 86% 16%, rgba(134, 242, 228, 0.65) 0%, transparent 42%), radial-gradient(circle at 52% 88%, rgba(0, 106, 97, 0.15) 0%, transparent 48%), radial-gradient(circle at 18% 82%, rgba(13, 148, 136, 0.16) 0%, transparent 42%), linear-gradient(135deg, #F7FAFE 0%, #EEF3FB 50%, #E8F6F4 100%)",
         }}
       />
+      {/* Subtle architectural dot-grid texture */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-28 left-1/4 h-96 w-96 rounded-full bg-[#1D4ED8]/10 blur-3xl"
+        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+        style={{
+          backgroundImage: "radial-gradient(#0037B0 0.85px, transparent 0.85px)",
+          backgroundSize: "26px 26px",
+        }}
+      />
+      {/* Drifting luminous ambient orbs */}
+      <div
+        aria-hidden="true"
+        className={`animate-float-slow pointer-events-none absolute -top-24 left-[12%] h-96 w-96 rounded-full blur-3xl transition-colors duration-700 ${
+          isStaff ? "bg-[#0037B0]/15" : "bg-[#1D4ED8]/12"
+        }`}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-28 right-1/4 h-96 w-96 rounded-full bg-[#0D9488]/12 blur-3xl"
+        className={`animate-float-reverse pointer-events-none absolute -bottom-24 right-[12%] h-[26rem] w-[26rem] rounded-full blur-3xl transition-colors duration-700 ${
+          isStaff ? "bg-[#2151DA]/14" : "bg-[#0D9488]/18"
+        }`}
+      />
+      <div
+        aria-hidden="true"
+        className="animate-float-slow pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-72 w-72 rounded-full bg-[#86F2E4]/25 blur-3xl"
       />
 
       {/* Main Frosted Glass Portal Container */}
-      <main className="animate-fade-slide-up relative z-10 w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden bg-white/60 backdrop-blur-2xl ring-1 ring-inset ring-white/90 border border-[#C4C5D7]/50 shadow-[0_32px_72px_-16px_rgba(0,55,176,0.14)]">
+      <main className="animate-fade-slide-up relative z-10 w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden bg-white/60 backdrop-blur-2xl ring-1 ring-inset ring-white/95 border border-[#C4C5D7]/55 shadow-[0_32px_80px_-16px_rgba(0,55,176,0.16)]">
+        {/* Specular top-edge glass highlight */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-90"
+        />
         {/* Left Panel: Brand, Role Context & AI Capabilities */}
-        <section className="lg:col-span-6 p-6 sm:p-8 lg:p-12 bg-[#0037B0]/[0.04] backdrop-blur-xl border-b lg:border-b-0 lg:border-r border-white/60 flex flex-col justify-between gap-8">
+        <section
+          className={`lg:col-span-6 p-6 sm:p-8 lg:p-12 backdrop-blur-xl border-b lg:border-b-0 lg:border-r border-white/65 flex flex-col justify-between gap-8 transition-colors duration-500 ${
+            isStaff ? "bg-[#0037B0]/[0.055]" : "bg-[#006A61]/[0.04]"
+          }`}
+        >
           <div className="flex flex-col gap-6">
             {/* Brand Header */}
             <header className="flex items-center gap-3">
@@ -137,35 +165,42 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
               </div>
             </header>
 
-            {/* Role-Aware Gateway Badge */}
-            <div className="flex items-center">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/75 backdrop-blur-md border border-[#0037B0]/20 text-[#0037B0] text-xs font-medium uppercase tracking-wider shadow-xs">
-                {isStaff ? (
-                  <ShieldCheck className="h-4 w-4" />
-                ) : (
-                  <GraduationCap className="h-4 w-4" />
-                )}
-                <span>{copy.badgeText}</span>
-              </span>
-            </div>
+            {/* Role-Aware Gateway Badge & Hero Copy */}
+            <div key={portal} className="animate-fade-slide-up flex flex-col gap-4">
+              <div className="flex items-center">
+                <span
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 backdrop-blur-md border text-xs font-medium uppercase tracking-wider shadow-xs ${
+                    isStaff
+                      ? "border-[#0037B0]/25 text-[#0037B0]"
+                      : "border-[#006A61]/25 text-[#006A61]"
+                  }`}
+                >
+                  {isStaff ? (
+                    <ShieldCheck className="h-4 w-4" />
+                  ) : (
+                    <GraduationCap className="h-4 w-4" />
+                  )}
+                  <span>{copy.badgeText}</span>
+                </span>
+              </div>
 
-            {/* Role-Aware Hero Copy */}
-            <div className="flex flex-col gap-3">
-              <h1
-                className="text-[32px] leading-[38px] lg:text-[42px] lg:leading-[50px] font-bold tracking-[-0.75px] text-[#181C1F] text-balance"
-                style={{ fontFamily: "var(--font-space-grotesk), sans-serif" }}
-              >
-                {copy.headline}
-              </h1>
-              <p className="text-base leading-6 text-[#434655] max-w-prose">
-                {copy.subtitle}
-              </p>
+              <div className="flex flex-col gap-3">
+                <h1
+                  className="text-[32px] leading-[38px] lg:text-[42px] lg:leading-[50px] font-bold tracking-[-0.75px] text-[#181C1F] text-balance"
+                  style={{ fontFamily: "var(--font-space-grotesk), sans-serif" }}
+                >
+                  {copy.headline}
+                </h1>
+                <p className="text-base leading-6 text-[#434655] max-w-prose">
+                  {copy.subtitle}
+                </p>
+              </div>
             </div>
 
             {/* 3 Frosted Glass Feature Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-              <article className="p-4 rounded-2xl bg-white/65 backdrop-blur-xl ring-1 ring-inset ring-white/90 border border-[#C4C5D7]/35 shadow-sm flex flex-col gap-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-                <div className="w-8 h-8 rounded-lg bg-[#86F2E4]/70 text-[#006F66] flex items-center justify-center">
+              <article className="group p-4 rounded-2xl bg-white/70 backdrop-blur-xl ring-1 ring-inset ring-white/95 border border-[#C4C5D7]/35 shadow-sm flex flex-col gap-2.5 transition-all duration-200 hover:-translate-y-1 hover:bg-white/90 hover:border-[#0037B0]/25 hover:shadow-md">
+                <div className="w-8 h-8 rounded-lg bg-[#86F2E4]/75 text-[#006F66] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
                   <Activity className="h-4 w-4" />
                 </div>
                 <header className="flex flex-col gap-0.5">
@@ -174,8 +209,8 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
                 </header>
               </article>
 
-              <article className="p-4 rounded-2xl bg-white/65 backdrop-blur-xl ring-1 ring-inset ring-white/90 border border-[#C4C5D7]/35 shadow-sm flex flex-col gap-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-                <div className="w-8 h-8 rounded-lg bg-[#E0E1F4]/85 text-[#0037B0] flex items-center justify-center">
+              <article className="group p-4 rounded-2xl bg-white/70 backdrop-blur-xl ring-1 ring-inset ring-white/95 border border-[#C4C5D7]/35 shadow-sm flex flex-col gap-2.5 transition-all duration-200 hover:-translate-y-1 hover:bg-white/90 hover:border-[#0037B0]/25 hover:shadow-md">
+                <div className="w-8 h-8 rounded-lg bg-[#E0E1F4]/90 text-[#0037B0] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
                   <FileText className="h-4 w-4" />
                 </div>
                 <header className="flex flex-col gap-0.5">
@@ -184,8 +219,8 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
                 </header>
               </article>
 
-              <article className="p-4 rounded-2xl bg-white/65 backdrop-blur-xl ring-1 ring-inset ring-white/90 border border-[#C4C5D7]/35 shadow-sm flex flex-col gap-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-                <div className="w-8 h-8 rounded-lg bg-[#86F2E4]/70 text-[#006F66] flex items-center justify-center">
+              <article className="group p-4 rounded-2xl bg-white/70 backdrop-blur-xl ring-1 ring-inset ring-white/95 border border-[#C4C5D7]/35 shadow-sm flex flex-col gap-2.5 transition-all duration-200 hover:-translate-y-1 hover:bg-white/90 hover:border-[#0037B0]/25 hover:shadow-md">
+                <div className="w-8 h-8 rounded-lg bg-[#86F2E4]/75 text-[#006F66] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
                   <Briefcase className="h-4 w-4" />
                 </div>
                 <header className="flex flex-col gap-0.5">
@@ -272,12 +307,12 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
             {/* Sign-In Form */}
             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
               {/* Email Input */}
-              <label className="flex flex-col gap-1.5 w-full">
+              <label className="group flex flex-col gap-1.5 w-full">
                 <span className="text-xs font-semibold tracking-wide text-[#181C1F]">
                   {copy.emailLabel}
                 </span>
                 <div className="relative flex items-center">
-                  <Mail className="h-4 w-4 text-[#434655] absolute left-3.5 z-10 pointer-events-none" />
+                  <Mail className="h-4 w-4 text-[#434655] group-focus-within:text-[#0037B0] transition-colors absolute left-3.5 z-10 pointer-events-none" />
                   <input
                     type="email"
                     required
@@ -286,13 +321,13 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={copy.emailPlaceholder}
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white/85 backdrop-blur-md border border-[#C4C5D7]/80 text-[#181C1F] placeholder:text-[#434655]/65 text-sm focus:border-[#0037B0] focus:ring-2 focus:ring-[#0037B0]/20 focus:outline-none transition-colors duration-150"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white/85 backdrop-blur-md border border-[#C4C5D7]/80 text-[#181C1F] placeholder:text-[#434655]/65 text-sm focus:border-[#0037B0] focus:ring-2 focus:ring-[#0037B0]/20 focus:outline-none transition-all duration-150"
                   />
                 </div>
               </label>
 
               {/* Password Input */}
-              <div className="flex flex-col gap-1.5 w-full">
+              <div className="group flex flex-col gap-1.5 w-full">
                 <label
                   htmlFor="login-password-input"
                   className="text-xs font-semibold tracking-wide text-[#181C1F]"
@@ -300,7 +335,7 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
                   Password
                 </label>
                 <div className="relative flex items-center">
-                  <Lock className="h-4 w-4 text-[#434655] absolute left-3.5 z-10 pointer-events-none" />
+                  <Lock className="h-4 w-4 text-[#434655] group-focus-within:text-[#0037B0] transition-colors absolute left-3.5 z-10 pointer-events-none" />
                   <input
                     id="login-password-input"
                     type={showPassword ? "text" : "password"}
@@ -309,7 +344,7 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="w-full pl-10 pr-11 py-2.5 rounded-xl bg-white/85 backdrop-blur-md border border-[#C4C5D7]/80 text-[#181C1F] placeholder:text-[#434655]/65 text-sm focus:border-[#0037B0] focus:ring-2 focus:ring-[#0037B0]/20 focus:outline-none transition-colors duration-150"
+                    className="w-full pl-10 pr-11 py-2.5 rounded-xl bg-white/85 backdrop-blur-md border border-[#C4C5D7]/80 text-[#181C1F] placeholder:text-[#434655]/65 text-sm focus:border-[#0037B0] focus:ring-2 focus:ring-[#0037B0]/20 focus:outline-none transition-all duration-150"
                   />
                   <button
                     type="button"
@@ -345,14 +380,18 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#0037B0] text-white text-sm font-semibold shadow-[0_12px_28px_-6px_rgba(0,55,176,0.35)] hover:bg-[#1D4ED8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0037B0] focus-visible:ring-offset-2 active:scale-[0.99] disabled:opacity-50 transition-all duration-150 cursor-pointer"
+                className="group relative overflow-hidden w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#0037B0] text-white text-sm font-semibold shadow-[0_12px_28px_-6px_rgba(0,55,176,0.35)] hover:bg-[#1D4ED8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0037B0] focus-visible:ring-offset-2 active:scale-[0.99] disabled:opacity-50 transition-all duration-150 cursor-pointer"
               >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+                />
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <>
                     <span>{copy.cta}</span>
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                   </>
                 )}
               </button>
