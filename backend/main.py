@@ -6,7 +6,7 @@ Exposes REST API endpoints for all 7 Education & Career Intelligence modules.
 from __future__ import annotations
 
 import io
-import json
+from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -14,12 +14,26 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 
+from db import (
+    create_student as db_create_student,
+    ensure_schema_and_seed,
+    is_postgres_enabled,
+    list_students as db_list_students,
+)
 from ml_engine import CAREER_PROFILES, DATA_DIR, ml_engine
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    ensure_schema_and_seed(DATA_DIR / "students_cohort.json")
+    yield
+
 
 app = FastAPI(
     title="EduPathAI Intelligence API",
     description="AI-Powered Education & Career Intelligence Platform (PS-01)",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -86,7 +100,11 @@ class InterviewEvaluateRequest(BaseModel):
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "healthy", "service": "EduPathAI ML Backend"}
+    return {
+        "status": "healthy",
+        "service": "EduPathAI ML Backend",
+        "storage": "postgresql" if is_postgres_enabled() else "json",
+    }
 
 
 @app.get("/api/models/metrics")
@@ -106,14 +124,12 @@ def get_model_metrics() -> dict[str, Any]:
 
 @app.get("/api/students")
 def list_students() -> list[dict[str, Any]]:
-    cohort_path = DATA_DIR / "students_cohort.json"
-    return json.loads(cohort_path.read_text(encoding="utf-8"))
+    return db_list_students(DATA_DIR / "students_cohort.json")
 
 
 @app.get("/api/students/summary")
 def students_summary() -> dict[str, Any]:
-    cohort_path = DATA_DIR / "students_cohort.json"
-    students = json.loads(cohort_path.read_text(encoding="utf-8"))
+    students = db_list_students(DATA_DIR / "students_cohort.json")
     total = len(students)
     if total == 0:
         return {"total": 0, "avg_gpa": 0, "avg_attendance": 0, "risk_counts": {"Low": 0, "Medium": 0, "High": 0}}
@@ -132,16 +148,13 @@ def students_summary() -> dict[str, Any]:
 
 @app.post("/api/students")
 def add_student(req: StudentCreateRequest) -> dict[str, Any]:
-    cohort_path = DATA_DIR / "students_cohort.json"
-    students = json.loads(cohort_path.read_text(encoding="utf-8"))
     risk = "Low"
     if req.gpa < 2.7 or req.attendance < 70:
         risk = "High"
     elif req.gpa < 3.2 or req.attendance < 80:
         risk = "Medium"
 
-    new_student = {
-        "id": f"STU-{1001 + len(students)}",
+    payload = {
         "name": req.name,
         "program": req.program,
         "semester": req.semester,
@@ -151,9 +164,7 @@ def add_student(req: StudentCreateRequest) -> dict[str, Any]:
         "risk": risk,
         "target_career": req.target_career,
     }
-    students.insert(0, new_student)
-    cohort_path.write_text(json.dumps(students, indent=2), encoding="utf-8")
-    return new_student
+    return db_create_student(payload, DATA_DIR / "students_cohort.json")
 
 
 @app.post("/api/performance/predict")

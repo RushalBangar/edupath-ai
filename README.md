@@ -71,6 +71,8 @@ EduPathAI is an end-to-end, AI-powered Education and Career Intelligence Platfor
 ### 1. Start the FastAPI ML Backend
 ```bash
 pip install -r backend/requirements.txt
+# Optional: set DATABASE_URL to persist student records in Neon PostgreSQL
+# export DATABASE_URL="postgresql://user:password@ep-xxx.neon.tech/neondb?sslmode=require"
 uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 --reload
 ```
 
