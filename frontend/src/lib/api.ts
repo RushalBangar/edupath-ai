@@ -1,18 +1,27 @@
-const API_BASE =
-  (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "") || "/api/ml";
+const API_BASE = "/api/ml";
 const TOKEN_KEY = "edupath_auth_token";
 
 export function getAuthToken(): string | null {
   if (typeof window === "undefined") return null;
-  return window.sessionStorage.getItem(TOKEN_KEY);
+  return (
+    window.sessionStorage.getItem(TOKEN_KEY) ??
+    window.localStorage.getItem(TOKEN_KEY)
+  );
 }
 
-export function setAuthToken(token: string | null): void {
+export function setAuthToken(token: string | null, remember = false): void {
   if (typeof window === "undefined") return;
   if (token) {
-    window.sessionStorage.setItem(TOKEN_KEY, token);
+    if (remember) {
+      window.localStorage.setItem(TOKEN_KEY, token);
+      window.sessionStorage.removeItem(TOKEN_KEY);
+    } else {
+      window.sessionStorage.setItem(TOKEN_KEY, token);
+      window.localStorage.removeItem(TOKEN_KEY);
+    }
   } else {
     window.sessionStorage.removeItem(TOKEN_KEY);
+    window.localStorage.removeItem(TOKEN_KEY);
   }
 }
 
