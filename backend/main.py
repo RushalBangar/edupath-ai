@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 
-from auth import authenticate_user, create_access_token, require_auth
+from auth import UserRole, authenticate_user, create_access_token, require_auth, require_staff
 from db import (
     create_student as db_create_student,
     ensure_schema_and_seed,
@@ -96,6 +96,7 @@ class StudentCreateRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: str
     password: str
+    portal: UserRole = "staff"
 
 
 class InterviewEvaluateRequest(BaseModel):
@@ -130,7 +131,7 @@ def get_model_metrics() -> dict[str, Any]:
 
 @app.post("/api/auth/login")
 def login(req: LoginRequest) -> dict[str, Any]:
-    user = authenticate_user(req.email, req.password)
+    user = authenticate_user(req.email, req.password, req.portal)
     if not user:
         raise HTTPException(status_code=401, detail="Invalid email or password.")
     return {
@@ -146,16 +147,17 @@ def get_me(user: dict[str, Any] = Depends(require_auth)) -> dict[str, Any]:
         "email": user["sub"],
         "name": user["name"],
         "role": user["role"],
+        "subtitle": user.get("subtitle", ""),
     }
 
 
 @app.get("/api/students")
-def list_students(_: dict[str, Any] = Depends(require_auth)) -> list[dict[str, Any]]:
+def list_students(_: dict[str, Any] = Depends(require_staff)) -> list[dict[str, Any]]:
     return db_list_students(DATA_DIR / "students_cohort.json")
 
 
 @app.get("/api/students/summary")
-def students_summary(_: dict[str, Any] = Depends(require_auth)) -> dict[str, Any]:
+def students_summary(_: dict[str, Any] = Depends(require_staff)) -> dict[str, Any]:
     students = db_list_students(DATA_DIR / "students_cohort.json")
     total = len(students)
     if total == 0:
@@ -176,7 +178,7 @@ def students_summary(_: dict[str, Any] = Depends(require_auth)) -> dict[str, Any
 @app.post("/api/students")
 def add_student(
     req: StudentCreateRequest,
-    _: dict[str, Any] = Depends(require_auth),
+    _: dict[str, Any] = Depends(require_staff),
 ) -> dict[str, Any]:
     risk = "Low"
     if req.gpa < 2.7 or req.attendance < 70:

@@ -1,9 +1,12 @@
 """
 Authentication & Authorization utilities for EduPathAI.
 
-Protects sensitive student PII endpoints (/api/students*) using HMAC-SHA256
-signed bearer tokens. Credentials and signing secret are configurable via
-environment variables: ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME, AUTH_SECRET.
+Supports dual sign-in gateways (Staff / Faculty and Student) using
+HMAC-SHA256 signed bearer tokens. Credentials and signing secret are
+configurable via environment variables:
+- AUTH_SECRET
+- ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME (Staff gateway)
+- STUDENT_EMAIL, STUDENT_PASSWORD, STUDENT_NAME, STUDENT_PROGRAM, STUDENT_REG_NO
 """
 
 from __future__ import annotations
@@ -15,7 +18,7 @@ import json
 import os
 import secrets
 import time
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -23,6 +26,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 _RUNTIME_SECRET = secrets.token_hex(32)
 _TOKEN_TTL_SECONDS = 60 * 60 * 12  # 12 hours
 _security = HTTPBearer(auto_error=False)
+
+UserRole = Literal["staff", "student"]
 
 
 def _get_secret() -> bytes:
@@ -39,22 +44,42 @@ def _b64url_decode(data: str) -> bytes:
     return base64.urlsafe_b64decode(data + padding)
 
 
-def authenticate_user(email: str, password: str) -> dict[str, str] | None:
-    """Validate credentials against configured admin environment variables."""
-    expected_email = os.getenv("ADMIN_EMAIL", "admin@edupath.ai").strip().lower()
-    expected_password = os.getenv("ADMIN_PASSWORD", "EduPathAdmin2026!")
-    admin_name = os.getenv("ADMIN_NAME", "Academic Administrator")
+def authenticate_user(
+    email: str, password: str, portal: UserRole = "staff"
+) -> dict[str, str] | None:
+    """Validate credentials for the requested gateway (staff or student)."""
+    normalized_email = email.strip().lower()
 
-    email_ok = hmac.compare_digest(email.strip().lower(), expected_email)
-    password_ok = hmac.compare_digest(password, expected_password)
-    if not (email_ok and password_ok):
+    if portal == "staff":
+        expected_email = os.getenv("ADMIN_EMAIL", "admin@edupath.ai").strip().lower()
+        expected_password = os.getenv("ADMIN_PASSWORD", "EduPathAdmin2026!")
+        staff_name = os.getenv("ADMIN_NAME", "Academic Administrator")
+        if hmac.compare_digest(normalized_email, expected_email) and hmac.compare_digest(
+            password, expected_password
+        ):
+            return {
+                "email": expected_email,
+                "name": staff_name,
+                "role": "staff",
+                "subtitle": "Faculty & Advising",
+            }
         return None
 
-    return {
-        "email": expected_email,
-        "name": admin_name,
-        "role": "admin",
-    }
+    expected_email = os.getenv("STUDENT_EMAIL", "student@edupath.ai").strip().lower()
+    expected_password = os.getenv("STUDENT_PASSWORD", "EduPathStudent2026!")
+    student_name = os.getenv("STUDENT_NAME", "Student Scholar")
+    student_program = os.getenv("STUDENT_PROGRAM", "B.Tech AI & Data Science")
+    student_reg = os.getenv("STUDENT_REG_NO", "25EN02U009F")
+    if hmac.compare_digest(normalized_email, expected_email) and hmac.compare_digest(
+        password, expected_password
+    ):
+        return {
+            "email": expected_email,
+            "name": student_name,
+            "role": "student",
+            "subtitle": f"{student_reg} · {student_program}",
+        }
+    return None
 
 
 def create_access_token(user: dict[str, str]) -> str:
@@ -63,6 +88,7 @@ def create_access_token(user: dict[str, str]) -> str:
         "sub": user["email"],
         "name": user["name"],
         "role": user["role"],
+        "subtitle": user.get("subtitle", ""),
         "exp": int(time.time()) + _TOKEN_TTL_SECONDS,
     }
     payload_b64 = _b64url_encode(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
@@ -121,6 +147,16 @@ def require_auth(
     if not credentials or credentials.scheme.lower() != "bearer":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Authentication required to access student records.",
+            detail="Authentication required.",
         )
     return verify_access_token(credentials.credentials)
+
+
+def require_staff(user: dict[str, Any] = Depends(require_auth)) -> dict[str, Any]:
+    """FastAPI dependency enforcing Staff/Faculty role for cohort PII endpoints."""
+    if user.get("role") != "staff":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Staff authorization required to access student cohort records.",
+        )
+    return user

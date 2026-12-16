@@ -8,9 +8,11 @@ import {
   FileSearch,
   GraduationCap,
   LayoutDashboard,
+  LogOut,
   MessageSquareCode,
   PanelLeftClose,
   PanelLeftOpen,
+  ShieldCheck,
   Sparkles,
   Users,
 } from "lucide-react";
@@ -18,6 +20,7 @@ import { apiGet, getAuthToken, setAuthToken } from "@/lib/api";
 import OverviewModule, { ModuleId } from "@/components/OverviewModule";
 import AdmissionModule from "@/components/AdmissionModule";
 import StudentsModule, { AuthUser, StudentRecord } from "@/components/StudentsModule";
+import AuthModal, { PortalRole } from "@/components/AuthModal";
 import PerformanceModule from "@/components/PerformanceModule";
 import ResumeModule from "@/components/ResumeModule";
 import CareerModule from "@/components/CareerModule";
@@ -62,10 +65,17 @@ export default function HomePage() {
   const [metrics, setMetrics] = useState<MetricsResponse | null>(null);
   const [students, setStudents] = useState<StudentRecord[]>([]);
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authPortal, setAuthPortal] = useState<PortalRole>("staff");
   const [learningSeed, setLearningSeed] = useState<{ role?: string; skills?: string[] }>({});
   const [backendStatus, setBackendStatus] = useState<"connecting" | "online" | "offline">(
     "connecting"
   );
+
+  const openAuthModal = (portal: PortalRole) => {
+    setAuthPortal(portal);
+    setAuthOpen(true);
+  };
 
   const handleSendToLearningPath = (role: string, skills: string[]) => {
     setLearningSeed({ role, skills });
@@ -94,13 +104,13 @@ export default function HomePage() {
       });
 
     if (getAuthToken()) {
-      Promise.all([
-        apiGet<AuthUser>("/api/auth/me"),
-        apiGet<StudentRecord[]>("/api/students"),
-      ])
-        .then(([me, list]) => {
+      apiGet<AuthUser>("/api/auth/me")
+        .then(async (me) => {
           setUser(me);
-          setStudents(list);
+          if (me.role === "staff") {
+            const list = await apiGet<StudentRecord[]>("/api/students");
+            setStudents(list);
+          }
         })
         .catch(() => {
           setAuthToken(null);
@@ -214,26 +224,93 @@ export default function HomePage() {
 
       {/* Main Content */}
       <main className="flex-1 p-5 md:p-8 max-w-7xl mx-auto w-full min-w-0">
-        {!navOpen && (
-          <div className="mb-4 animate-fade-slide-up">
-            <button
-              type="button"
-              onClick={() => setNavOpen(true)}
-              title="Open navigation"
-              aria-label="Open navigation"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-100 hover:text-slate-900 active:scale-[0.98] cursor-pointer"
-            >
-              <PanelLeftOpen className="h-4 w-4 text-indigo-600" />
-              <span>Navigation</span>
-            </button>
+        {/* Top Portal & Gateway Bar */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white/90 px-4 py-2.5 shadow-xs backdrop-blur-sm">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {!navOpen && (
+              <button
+                type="button"
+                onClick={() => setNavOpen(true)}
+                title="Open navigation"
+                aria-label="Open navigation"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 active:scale-[0.98] cursor-pointer"
+              >
+                <PanelLeftOpen className="h-4 w-4 text-indigo-600" />
+                <span>Menu</span>
+              </button>
+            )}
+            <div className="min-w-0">
+              <p className="truncate text-xs font-semibold text-slate-800">
+                {user ? user.name : "EduPathAI Campus Intelligence"}
+              </p>
+              <p className="truncate text-[11px] text-slate-500">
+                {user?.subtitle || "Public AI Tools · Sign in for Staff or Student portal"}
+              </p>
+            </div>
           </div>
-        )}
+
+          {user ? (
+            <div className="flex items-center gap-2.5">
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                  user.role === "staff"
+                    ? "bg-indigo-50 text-indigo-700"
+                    : "bg-teal-50 text-teal-700"
+                }`}
+              >
+                {user.role === "staff" ? (
+                  <ShieldCheck className="h-3 w-3" />
+                ) : (
+                  <GraduationCap className="h-3 w-3" />
+                )}
+                {user.role === "staff" ? "Staff" : "Student"}
+              </span>
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+                {user.name
+                  .split(" ")
+                  .map((w) => w[0])
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase()}
+              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                title="Sign out"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 active:scale-[0.98] cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Sign Out</span>
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => openAuthModal("student")}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50/70 px-3 py-1.5 text-xs font-semibold text-teal-700 transition hover:bg-teal-100 active:scale-[0.98] cursor-pointer"
+              >
+                <GraduationCap className="h-3.5 w-3.5" />
+                Student Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => openAuthModal("staff")}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 active:scale-[0.98] cursor-pointer"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Staff Sign In
+              </button>
+            </div>
+          )}
+        </div>
+
         <div key={active} className="animate-fade-slide-up">
           {active === "overview" && (
             <OverviewModule
               metrics={metrics}
               students={students}
-              isAuthenticated={Boolean(user)}
+              isAuthenticated={user?.role === "staff"}
               onNavigate={setActive}
             />
           )}
@@ -243,8 +320,7 @@ export default function HomePage() {
               students={students}
               isAuthenticated={Boolean(user)}
               user={user}
-              onAuthSuccess={handleAuthSuccess}
-              onLogout={handleLogout}
+              onOpenAuth={openAuthModal}
               onStudentAdded={(s) => setStudents((prev) => [s, ...prev])}
             />
           )}
@@ -263,6 +339,13 @@ export default function HomePage() {
           {active === "interview" && <InterviewModule roles={roles} />}
         </div>
       </main>
+
+      <AuthModal
+        open={authOpen}
+        initialPortal={authPortal}
+        onClose={() => setAuthOpen(false)}
+        onAuthSuccess={handleAuthSuccess}
+      />
     </div>
   );
 }
