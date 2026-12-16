@@ -1,4 +1,5 @@
-const API_BASE = "/api/ml";
+const API_BASE =
+  (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "") || "/api/ml";
 const TOKEN_KEY = "edupath_auth_token";
 
 export function getAuthToken(): string | null {
