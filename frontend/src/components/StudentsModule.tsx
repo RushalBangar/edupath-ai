@@ -88,25 +88,25 @@ export default function StudentsModule({
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-3">
-          <div className="rounded-xl bg-teal-100 p-2.5 text-teal-700">
+          <div className="rounded-xl bg-[#86F2E4]/70 p-2.5 text-[#005750]">
             <Users className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-900">Smart Student Management</h2>
-            <p className="text-sm text-slate-500">
+            <h2 className="font-display text-xl font-bold text-[#0F172A]">Smart Student Management</h2>
+            <p className="text-sm text-[#434655]">
               Protected student cohort records — staff authorization required.
             </p>
           </div>
         </div>
 
-        <div className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+        <div className="glass-card mx-auto max-w-md rounded-2xl p-6 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#CAD3FF]/60 text-[#0037B0]">
             <Lock className="h-6 w-6" />
           </div>
-          <h3 className="mt-4 text-base font-bold text-slate-900">
+          <h3 className="font-display mt-4 text-base font-bold text-[#0F172A]">
             {isStudent ? "Staff-Only Access" : "Staff Sign-In Required"}
           </h3>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+          <p className="mt-1.5 text-xs leading-relaxed text-[#434655]">
             {isStudent
               ? "You are signed in with a Student account. Cohort-wide student records are restricted to Staff & Faculty to protect student privacy."
               : "Student PII is never fetched or exposed without an authenticated Staff session."}
@@ -114,7 +114,7 @@ export default function StudentsModule({
           <button
             type="button"
             onClick={() => onOpenAuth("staff")}
-            className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-indigo-700 active:scale-[0.98] transition cursor-pointer"
+            className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0037B0] to-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(0,55,176,0.4)] hover:from-[#002B8C] hover:to-[#1E40AF] active:scale-[0.98] transition cursor-pointer"
           >
             <ShieldCheck className="h-4 w-4" />
             {isStudent ? "Switch to Staff Sign-In" : "Open Staff Sign-In Gateway"}
@@ -128,12 +128,12 @@ export default function StudentsModule({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <div className="rounded-xl bg-teal-100 p-2.5 text-teal-700">
+          <div className="rounded-xl bg-[#86F2E4]/70 p-2.5 text-[#005750]">
             <Users className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-900">Smart Student Management</h2>
-            <p className="text-sm text-slate-500">
+            <h2 className="font-display text-xl font-bold text-[#0F172A]">Smart Student Management</h2>
+            <p className="text-sm text-[#434655]">
               Track academic standing, attendance, and automated early-warning risk flags.
             </p>
           </div>
@@ -141,7 +141,7 @@ export default function StudentsModule({
 
         <button
           onClick={() => setShowAdd(!showAdd)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-indigo-700 active:scale-[0.98] transition cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#0037B0] to-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(0,55,176,0.4)] hover:from-[#002B8C] hover:to-[#1E40AF] active:scale-[0.98] transition cursor-pointer"
         >
           <Plus className="h-4 w-4" /> Add Student
         </button>
@@ -251,7 +251,7 @@ export default function StudentsModule({
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="glass-card overflow-x-auto rounded-2xl">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
             <tr>

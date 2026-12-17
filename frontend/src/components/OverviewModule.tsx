@@ -123,16 +123,20 @@ export default function OverviewModule({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-teal-500 p-6 text-white shadow-lg">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0037B0] via-[#1D4ED8] to-[#006A61] p-6 md:p-7 text-white shadow-[0_24px_48px_-14px_rgba(0,55,176,0.32)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent"
+        />
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide uppercase">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-sm px-3 py-1 text-xs font-semibold tracking-wide uppercase">
               <Cpu className="h-3.5 w-3.5" /> Problem Statement 01 · Live ML Platform
             </span>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight md:text-3xl">
+            <h2 className="font-display mt-2.5 text-2xl font-bold tracking-tight md:text-3xl">
               EduPathAI Intelligence Suite
             </h2>
-            <p className="mt-1 max-w-2xl text-sm text-blue-50">
+            <p className="mt-1 max-w-2xl text-sm text-white/85">
               Unified AI platform connecting university admissions, student success telemetry,
               predictive ML modeling, resume optimization, and career readiness.
             </p>
@@ -140,13 +144,13 @@ export default function OverviewModule({
           <div className="flex shrink-0 gap-3">
             <button
               onClick={() => onNavigate("performance")}
-              className="rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 shadow hover:bg-indigo-50 active:scale-[0.98] transition cursor-pointer"
+              className="rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#0037B0] shadow-sm hover:bg-[#F1F4F8] active:scale-[0.98] transition cursor-pointer"
             >
               Run ML Predictor
             </button>
             <button
               onClick={() => onNavigate("resume")}
-              className="rounded-xl bg-indigo-900/40 border border-white/25 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-900/60 active:scale-[0.98] transition cursor-pointer"
+              className="rounded-xl bg-white/15 backdrop-blur-sm border border-white/30 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/25 active:scale-[0.98] transition cursor-pointer"
             >
               Analyze Resume
             </button>
@@ -156,64 +160,64 @@ export default function OverviewModule({
 
       {/* Live ML Model Telemetry */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+        <div className="glass-card rounded-2xl p-4">
+          <div className="flex items-center justify-between text-xs font-medium text-[#434655]">
             <span>Performance Model R²</span>
-            <Activity className="h-4 w-4 text-indigo-600" />
+            <Activity className="h-4 w-4 text-[#0037B0]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
+          <p className="font-display mt-2 text-2xl font-bold text-[#0F172A]">
             {perf ? (
               perf.r2_score.toFixed(3)
             ) : (
               <span className="inline-block h-7 w-16 animate-pulse rounded-md bg-slate-200 align-middle" />
             )}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[#434655]">
             MAE: {perf ? `${perf.mae} pts` : "—"} · {perf?.dataset_rows ?? 1000} records
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+        <div className="glass-card rounded-2xl p-4">
+          <div className="flex items-center justify-between text-xs font-medium text-[#434655]">
             <span>Risk Classifier Accuracy</span>
-            <Award className="h-4 w-4 text-emerald-600" />
+            <Award className="h-4 w-4 text-[#006A61]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
+          <p className="font-display mt-2 text-2xl font-bold text-[#0F172A]">
             {perf ? (
               `${(perf.risk_accuracy * 100).toFixed(1)}%`
             ) : (
               <span className="inline-block h-7 w-16 animate-pulse rounded-md bg-slate-200 align-middle" />
             )}
           </p>
-          <p className="mt-1 text-xs text-slate-500">RandomForestClassifier (120 trees)</p>
+          <p className="mt-1 text-xs text-[#434655]">RandomForestClassifier (120 trees)</p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+        <div className="glass-card rounded-2xl p-4">
+          <div className="flex items-center justify-between text-xs font-medium text-[#434655]">
             <span>Career Engine Accuracy</span>
-            <Briefcase className="h-4 w-4 text-blue-600" />
+            <Briefcase className="h-4 w-4 text-[#1D4ED8]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
+          <p className="font-display mt-2 text-2xl font-bold text-[#0F172A]">
             {career ? (
               `${(career.accuracy * 100).toFixed(1)}%`
             ) : (
               <span className="inline-block h-7 w-16 animate-pulse rounded-md bg-slate-200 align-middle" />
             )}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[#434655]">
             TF-IDF + RF across {career?.num_tracks ?? 8} tracks
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+        <div className="glass-card rounded-2xl p-4">
+          <div className="flex items-center justify-between text-xs font-medium text-[#434655]">
             <span>Managed Student Cohort</span>
-            <Users className="h-4 w-4 text-teal-600" />
+            <Users className="h-4 w-4 text-[#006A61]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
+          <p className="font-display mt-2 text-2xl font-bold text-[#0F172A]">
             {isAuthenticated ? studentCount : "Protected"}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[#434655]">
             {isAuthenticated
               ? `Avg GPA: ${avgGpa} · Avg Att: ${avgAtt}%`
               : "Staff sign-in required"}
@@ -223,7 +227,7 @@ export default function OverviewModule({
 
       {/* Cohort Risk Distribution Bar */}
       {studentCount > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="glass-card rounded-2xl p-5">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-sm font-semibold text-slate-800">Cohort Risk Distribution</h3>
@@ -262,7 +266,7 @@ export default function OverviewModule({
 
       {/* 7 Modules Grid */}
       <div>
-        <h3 className="mb-3 text-base font-semibold text-slate-800">
+        <h3 className="font-display mb-3 text-base font-semibold text-[#0F172A]">
           Integrated Intelligence Modules (7 / 7)
         </h3>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -272,23 +276,23 @@ export default function OverviewModule({
               <button
                 key={m.id}
                 onClick={() => onNavigate(m.id)}
-                className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md active:scale-[0.99] cursor-pointer"
+                className="glass-card group flex flex-col justify-between rounded-2xl p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/85 hover:border-[#0037B0]/30 hover:shadow-[0_14px_30px_-10px_rgba(0,55,176,0.16)] active:scale-[0.99] cursor-pointer"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <div className="rounded-lg bg-indigo-50 p-2.5 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors duration-200">
+                    <div className="rounded-xl bg-[#CAD3FF]/55 p-2.5 text-[#0037B0] group-hover:bg-gradient-to-br group-hover:from-[#0037B0] group-hover:to-[#1D4ED8] group-hover:text-white transition-all duration-200">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+                    <span className="rounded-full bg-[#EBEEF2]/90 px-2.5 py-0.5 text-[11px] font-medium text-[#434655]">
                       {m.badge}
                     </span>
                   </div>
-                  <h4 className="mt-4 font-semibold text-slate-900 group-hover:text-indigo-700 transition-colors">
+                  <h4 className="font-display mt-4 font-semibold text-[#0F172A] group-hover:text-[#0037B0] transition-colors">
                     {m.title}
                   </h4>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{m.desc}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#434655]">{m.desc}</p>
                 </div>
-                <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600">
+                <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#0037B0]">
                   <span>Open module</span>
                   <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
                 </div>

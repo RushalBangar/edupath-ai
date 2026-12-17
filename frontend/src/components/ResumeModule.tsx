@@ -160,7 +160,7 @@ export default function ResumeModule({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <form
           onSubmit={handleAnalyze}
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-6"
+          className="glass-card space-y-4 rounded-2xl p-5 lg:col-span-6"
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex-1">
@@ -201,7 +201,7 @@ export default function ResumeModule({
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-50 transition cursor-pointer"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0037B0] to-[#1D4ED8] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(0,55,176,0.4)] hover:from-[#002B8C] hover:to-[#1E40AF] active:scale-[0.98] disabled:opacity-50 transition cursor-pointer"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             {loading ? "Analyzing..." : "Analyze Resume"}
@@ -212,7 +212,7 @@ export default function ResumeModule({
           {result ? (
             <>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm min-w-0">
+                <div className="glass-card flex items-center gap-3 rounded-2xl p-3.5 min-w-0">
                   <svg className="h-14 w-14 -rotate-90 shrink-0" viewBox="0 0 88 88">
                     <circle
                       cx="44"
@@ -240,15 +240,15 @@ export default function ResumeModule({
                     <p className="text-2xl font-bold text-slate-900 truncate">{result.ats_score}%</p>
                   </div>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <span className="text-xs text-slate-500">Semantic Match</span>
-                  <p className="mt-1 text-3xl font-bold text-slate-900">
+                <div className="glass-card rounded-2xl p-4">
+                  <span className="text-xs text-[#434655]">Semantic Match</span>
+                  <p className="font-display mt-1 text-3xl font-bold text-[#0F172A]">
                     {result.semantic_match_pct}%
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <span className="text-xs text-slate-500">Metrics Found</span>
-                  <p className="mt-1 text-3xl font-bold text-emerald-600">
+                <div className="glass-card rounded-2xl p-4">
+                  <span className="text-xs text-[#434655]">Metrics Found</span>
+                  <p className="font-display mt-1 text-3xl font-bold text-[#006A61]">
                     {result.quantified_metrics_count}
                   </p>
                 </div>

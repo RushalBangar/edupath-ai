@@ -217,7 +217,7 @@ export default function PerformanceModule() {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-50 transition cursor-pointer"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0037B0] to-[#1D4ED8] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(0,55,176,0.4)] hover:from-[#002B8C] hover:to-[#1E40AF] active:scale-[0.98] disabled:opacity-50 transition cursor-pointer"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             {loading ? "Predicting..." : "Predict Student Outcome"}
@@ -228,20 +228,20 @@ export default function PerformanceModule() {
           {result ? (
             <>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <span className="text-xs font-medium text-slate-500">Predicted Final Score</span>
-                  <p className="mt-1 text-3xl font-bold text-slate-900">
+                <div className="glass-card rounded-2xl p-4">
+                  <span className="text-xs font-medium text-[#434655]">Predicted Final Score</span>
+                  <p className="font-display mt-1 text-3xl font-bold text-[#0F172A]">
                     {result.predicted_score}%
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <span className="text-xs font-medium text-slate-500">Projected GPA</span>
-                  <p className="mt-1 text-3xl font-bold text-indigo-600">
+                <div className="glass-card rounded-2xl p-4">
+                  <span className="text-xs font-medium text-[#434655]">Projected GPA</span>
+                  <p className="font-display mt-1 text-3xl font-bold text-[#0037B0]">
                     {result.predicted_gpa.toFixed(2)}
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <span className="text-xs font-medium text-slate-500">Academic Risk Tier</span>
+                <div className="glass-card rounded-2xl p-4">
+                  <span className="text-xs font-medium text-[#434655]">Academic Risk Tier</span>
                   <p
                     className={`mt-1 text-2xl font-bold ${
                       result.risk_level === "Low"

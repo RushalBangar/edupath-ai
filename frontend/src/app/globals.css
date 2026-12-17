@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
+  --background: #f7fafe;
   --foreground: #0f172a;
   --font-inter: "Inter";
   --font-space-grotesk: "Space Grotesk";
@@ -11,7 +11,23 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-inter), Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+}
+
+.font-mono-tech {
+  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(196, 197, 215, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 24px -10px rgba(0, 55, 176, 0.08);
 }
 
 @keyframes fadeSlideUp {
@@ -55,13 +71,13 @@ body {
   animation: floatReverse 18s ease-in-out infinite;
 }
 
-/* Consistent, modern range slider styling */
+/* Consistent, modern range slider styling matching royal-blue theme */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   height: 6px;
   border-radius: 9999px;
-  background: #e2e8f0;
+  background: rgba(196, 197, 215, 0.65);
   outline: none;
   cursor: pointer;
 }
@@ -72,28 +88,28 @@ input[type="range"]::-webkit-slider-thumb {
   width: 16px;
   height: 16px;
   border-radius: 9999px;
-  background: #4f46e5;
+  background: #0037b0;
   border: 2px solid #ffffff;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 2px 6px rgba(0, 55, 176, 0.35);
   transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
 input[type="range"]::-webkit-slider-thumb:hover {
   transform: scale(1.15);
-  background: #4338ca;
+  background: #1d4ed8;
 }
 
 input[type="range"]::-moz-range-thumb {
   width: 16px;
   height: 16px;
   border-radius: 9999px;
-  background: #4f46e5;
+  background: #0037b0;
   border: 2px solid #ffffff;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 2px 6px rgba(0, 55, 176, 0.35);
   transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
 input[type="range"]::-moz-range-thumb:hover {
   transform: scale(1.15);
-  background: #4338ca;
+  background: #1d4ed8;
 }

@@ -90,7 +90,7 @@ export default function AuthModal({
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="animate-fade-slide-up relative w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl md:grid md:grid-cols-12">
+      <div className="animate-fade-slide-up relative w-full max-w-3xl overflow-hidden rounded-3xl border border-white/60 bg-white/75 backdrop-blur-2xl ring-1 ring-inset ring-white/90 shadow-[0_32px_80px_-16px_rgba(0,55,176,0.22)] md:grid md:grid-cols-12">
         <button
           type="button"
           onClick={onClose}
@@ -104,8 +104,8 @@ export default function AuthModal({
         <div
           className={`hidden md:flex md:col-span-5 flex-col justify-between p-6 text-white transition-colors duration-300 ${
             isStaff
-              ? "bg-gradient-to-br from-indigo-700 via-indigo-600 to-blue-600"
-              : "bg-gradient-to-br from-teal-600 via-emerald-600 to-indigo-600"
+              ? "bg-gradient-to-br from-[#0037B0] via-[#1D4ED8] to-[#2151DA]"
+              : "bg-gradient-to-br from-[#005750] via-[#006A61] to-[#006F66]"
           }`}
         >
           <div>
@@ -229,8 +229,8 @@ export default function AuthModal({
               disabled={loading}
               className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow active:scale-[0.98] disabled:opacity-50 transition cursor-pointer ${
                 isStaff
-                  ? "bg-indigo-600 hover:bg-indigo-700"
-                  : "bg-teal-600 hover:bg-teal-700"
+                  ? "bg-gradient-to-r from-[#0037B0] to-[#1D4ED8] hover:from-[#002B8C] hover:to-[#1E40AF]"
+                  : "bg-gradient-to-r from-[#005750] to-[#006F66] hover:from-[#00453F] hover:to-[#005A52]"
               }`}
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
