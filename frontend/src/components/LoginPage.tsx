@@ -26,7 +26,7 @@ const ROLE_COPY: Record<
   PortalRole,
   {
     badgeText: string;
-    headline: string;
+    headline: React.ReactNode;
     subtitle: string;
     highlights: string[];
     emailLabel: string;
@@ -35,7 +35,12 @@ const ROLE_COPY: Record<
 > = {
   student: {
     badgeText: "Student Portal",
-    headline: "Your AI Co-Pilot for Academics & Careers",
+    headline: (
+      <>
+        Your AI Co-Pilot for Academics{" "}
+        <span className="whitespace-nowrap">&amp; Careers</span>
+      </>
+    ),
     subtitle:
       "Plan your academic path, check admission readiness, and prepare for your next career step in one place.",
     highlights: [
@@ -48,7 +53,12 @@ const ROLE_COPY: Record<
   },
   staff: {
     badgeText: "Faculty & Staff Portal",
-    headline: "Unified Student Advising & Risk Insights",
+    headline: (
+      <>
+        Unified Student Advising
+        <br className="hidden sm:inline" /> &amp; Risk Insights
+      </>
+    ),
     subtitle:
       "Monitor student progress, identify early academic risk, and support cohort success from a single workspace.",
     highlights: [
@@ -148,74 +158,71 @@ export default function LoginPage({ onAuthSuccess }: LoginPageProps) {
 
         {/* Left Panel: Focused Brand & Role Context */}
         <section
-          className={`lg:col-span-5 p-6 sm:p-8 lg:p-10 backdrop-blur-md border-b lg:border-b-0 lg:border-r border-white/55 flex flex-col justify-between gap-8 transition-colors duration-500 ${
+          className={`lg:col-span-5 p-6 sm:p-8 lg:p-10 backdrop-blur-md border-b lg:border-b-0 lg:border-r border-white/55 flex flex-col justify-between gap-6 transition-colors duration-500 ${
             isStaff ? "bg-[#0037B0]/[0.07]" : "bg-[#006A61]/[0.06]"
           }`}
         >
-          <div className="flex flex-col gap-6">
-            <header className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0037B0] to-[#006A61] text-white flex items-center justify-center shadow-[0_8px_20px_-4px_rgba(0,55,176,0.35)]">
-                <Sparkles className="h-5 w-5" />
-              </div>
-              <div className="flex flex-col">
-                <span
-                  className="text-xl font-bold tracking-tight text-[#181C1F]"
-                  style={{ fontFamily: "var(--font-space-grotesk), sans-serif" }}
-                >
-                  EduPathAI
-                </span>
-                <span className="text-xs font-medium text-[#334155]">
-                  Education &amp; Career Intelligence
-                </span>
-              </div>
-            </header>
-
-            <div key={portal} className="animate-fade-slide-up flex flex-col gap-4">
-              <div className="flex items-center">
-                <span
-                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 backdrop-blur-md border text-xs font-semibold tracking-wide shadow-xs ${
-                    isStaff
-                      ? "border-[#0037B0]/30 text-[#0037B0]"
-                      : "border-[#006A61]/30 text-[#006A61]"
-                  }`}
-                >
-                  {isStaff ? (
-                    <ShieldCheck className="h-4 w-4" />
-                  ) : (
-                    <GraduationCap className="h-4 w-4" />
-                  )}
-                  <span>{copy.badgeText}</span>
-                </span>
-              </div>
-
-              <h1
-                className="text-[28px] leading-[34px] lg:text-[34px] lg:leading-[42px] font-bold tracking-[-0.5px] text-[#181C1F] text-balance"
+          <header className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0037B0] to-[#006A61] text-white flex items-center justify-center shadow-[0_8px_20px_-4px_rgba(0,55,176,0.35)]">
+              <Sparkles className="h-5 w-5" />
+            </div>
+            <div className="flex flex-col">
+              <span
+                className="text-xl font-bold tracking-tight text-[#0F172A]"
                 style={{ fontFamily: "var(--font-space-grotesk), sans-serif" }}
               >
-                {copy.headline}
-              </h1>
-
-              <p className="text-sm leading-6 text-[#334155]">{copy.subtitle}</p>
-
-              <ul className="mt-2 space-y-3">
-                {copy.highlights.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5 text-sm text-[#1E293B]">
-                    <CheckCircle2
-                      className={`mt-0.5 h-4 w-4 shrink-0 ${
-                        isStaff ? "text-[#0037B0]" : "text-[#006A61]"
-                      }`}
-                    />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+                EduPathAI
+              </span>
+              <span className="text-xs font-medium text-[#1E293B]">
+                Education &amp; Career Intelligence
+              </span>
             </div>
+          </header>
+
+          <div key={portal} className="animate-fade-slide-up flex flex-col gap-4 my-auto py-2">
+            <div className="flex items-center">
+              <span
+                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 backdrop-blur-md border text-xs font-semibold tracking-wide shadow-xs ${
+                  isStaff
+                    ? "border-[#0037B0]/30 text-[#0037B0]"
+                    : "border-[#006A61]/30 text-[#006A61]"
+                }`}
+              >
+                {isStaff ? (
+                  <ShieldCheck className="h-4 w-4" />
+                ) : (
+                  <GraduationCap className="h-4 w-4" />
+                )}
+                <span>{copy.badgeText}</span>
+              </span>
+            </div>
+
+            <h1
+              className="text-[28px] leading-[34px] lg:text-[34px] lg:leading-[42px] font-bold tracking-[-0.5px] text-[#0F172A] text-balance"
+              style={{ fontFamily: "var(--font-space-grotesk), sans-serif" }}
+            >
+              {copy.headline}
+            </h1>
+
+            <p className="text-sm leading-6 text-[#1E293B]">{copy.subtitle}</p>
+
+            <ul className="mt-2 space-y-3">
+              {copy.highlights.map((item) => (
+                <li key={item} className="flex items-start gap-2.5 text-sm font-medium text-[#0F172A]">
+                  <CheckCircle2
+                    className={`mt-0.5 h-4 w-4 shrink-0 ${
+                      isStaff ? "text-[#0037B0]" : "text-[#006A61]"
+                    }`}
+                  />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <footer className="pt-4 border-t border-white/60 flex items-center gap-2 text-xs font-medium text-[#334155]">
-            <Lock className="h-4 w-4 text-[#006A61] shrink-0" />
-            <span>Role-based protected access</span>
-          </footer>
+          <p className="pt-4 border-t border-white/60 text-xs font-medium text-[#1E293B]">
+            Built for academic advisors, faculty, and students across campus.
+          </p>
         </section>
 
         {/* Right Panel: Frosted Glass Login Form */}
@@ -397,7 +404,7 @@ export default function LoginPage({ onAuthSuccess }: LoginPageProps) {
                 className={`group relative overflow-hidden w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-white text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.99] disabled:opacity-50 transition-all duration-150 cursor-pointer ${
                   isStaff
                     ? "bg-gradient-to-r from-[#0037B0] to-[#1D4ED8] hover:from-[#002B8C] hover:to-[#1E40AF] shadow-[0_12px_28px_-6px_rgba(0,55,176,0.4)] focus-visible:ring-[#0037B0]"
-                    : "bg-gradient-to-r from-[#006A61] to-[#0D9488] hover:from-[#005750] hover:to-[#0F766E] shadow-[0_12px_28px_-6px_rgba(0,106,97,0.4)] focus-visible:ring-[#006A61]"
+                    : "bg-gradient-to-r from-[#005750] to-[#006F66] hover:from-[#00453F] hover:to-[#005A52] shadow-[0_12px_28px_-6px_rgba(0,87,80,0.4)] focus-visible:ring-[#005750]"
                 }`}
               >
                 <span
