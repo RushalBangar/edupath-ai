@@ -3,15 +3,18 @@
 import React from "react";
 import {
   Activity,
+  ArrowRight,
   Award,
   BookOpen,
   Briefcase,
-  Cpu,
+  Compass,
   FileSearch,
   GraduationCap,
   MessageSquareCode,
+  Sparkles,
   Users,
 } from "lucide-react";
+import type { AuthUser } from "@/components/StudentsModule";
 
 export type ModuleId =
   | "overview"
@@ -40,7 +43,7 @@ interface OverviewProps {
     };
   } | null;
   students: { gpa: number; attendance: number; risk: "Low" | "Medium" | "High" }[];
-  isAuthenticated: boolean;
+  user: AuthUser;
   onNavigate: (id: ModuleId) => void;
 }
 
@@ -50,64 +53,67 @@ const MODULES: {
   desc: string;
   icon: React.ComponentType<{ className?: string }>;
   badge: string;
+  staffOnly?: boolean;
 }[] = [
   {
     id: "admission",
     title: "AI Admission Assistant",
     desc: "Evaluate university program eligibility, admission probability, and prerequisite gaps.",
     icon: GraduationCap,
-    badge: "Logistic Scoring",
+    badge: "Admissions",
   },
   {
     id: "students",
     title: "Smart Student Management",
     desc: "Monitor cohort GPA, attendance, study cadence, and early-warning risk flags.",
     icon: Users,
-    badge: "Cohort Analytics",
+    badge: "Cohort Tracking",
+    staffOnly: true,
   },
   {
     id: "performance",
-    title: "Student Performance Prediction",
-    desc: "Random Forest regression & classification predicting final score and risk tier.",
+    title: "Student Performance Predictor",
+    desc: "Forecast final scores, projected GPA, and personalized academic action plans.",
     icon: Activity,
-    badge: "Random Forest ML",
+    badge: "Readiness",
   },
   {
     id: "resume",
     title: "AI Resume Analyzer",
-    desc: "TF-IDF & ATS parser scoring keyword coverage, action verbs, and quantified impact.",
+    desc: "Check ATS compatibility, keyword coverage, action verbs, and measurable impact.",
     icon: FileSearch,
-    badge: "NLP & TF-IDF",
+    badge: "Resume Review",
   },
   {
     id: "career",
     title: "Career Recommendation Engine",
-    desc: "Multi-class ML classifier matching skills & aptitude to 8 high-growth tech tracks.",
+    desc: "Match your skills and interests to 8 high-growth technology and analytics tracks.",
     icon: Briefcase,
-    badge: "ML Classifier",
+    badge: "Career Paths",
   },
   {
     id: "learning",
     title: "Personalized Learning Path",
-    desc: "Skill-gap-driven week-by-week curriculum with curated resources and milestones.",
+    desc: "Build a week-by-week study curriculum with curated resources and milestones.",
     icon: BookOpen,
-    badge: "Adaptive Roadmap",
+    badge: "Study Roadmap",
   },
   {
     id: "interview",
     title: "AI Interview Prep Assistant",
-    desc: "Role-specific technical, system design, and behavioral rubric evaluation.",
+    desc: "Practice role-specific technical, system design, and behavioral interview prompts.",
     icon: MessageSquareCode,
-    badge: "Rubric AI",
+    badge: "Interview Prep",
   },
 ];
 
 export default function OverviewModule({
   metrics,
   students,
-  isAuthenticated,
+  user,
   onNavigate,
 }: OverviewProps) {
+  const isStaff = user.role === "staff";
   const perf = metrics?.student_performance_model;
   const career = metrics?.career_recommendation_model;
   const studentCount = students.length;
@@ -121,156 +127,214 @@ export default function OverviewModule({
     ? (students.reduce((acc, s) => acc + s.attendance, 0) / studentCount).toFixed(1)
     : "—";
 
+  const visibleModules = isStaff
+    ? MODULES
+    : MODULES.filter((m) => !m.staffOnly);
+
   return (
     <div className="space-y-6">
+      {/* Personalized Welcome Hero */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0037B0] via-[#1D4ED8] to-[#006A61] p-6 md:p-7 text-white shadow-[0_24px_48px_-14px_rgba(0,55,176,0.32)]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent"
         />
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-sm px-3 py-1 text-xs font-semibold tracking-wide uppercase">
-              <Cpu className="h-3.5 w-3.5" /> Problem Statement 01 · Live ML Platform
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-sm px-3 py-1 text-xs font-semibold tracking-wide">
+              <Sparkles className="h-3.5 w-3.5" /> Welcome back, {user.name}
             </span>
             <h2 className="font-display mt-2.5 text-2xl font-bold tracking-tight md:text-3xl">
-              EduPathAI Intelligence Suite
+              {isStaff ? "EduPathAI Advising Suite" : "Your Academic & Career Hub"}
             </h2>
-            <p className="mt-1 max-w-2xl text-sm text-white/85">
-              Unified AI platform connecting university admissions, student success telemetry,
-              predictive ML modeling, resume optimization, and career readiness.
+            <p className="mt-1 max-w-2xl text-sm text-white/90">
+              {isStaff
+                ? "Monitor student cohort standing, identify early academic risk, and guide career readiness."
+                : user.subtitle
+                ? `${user.subtitle} — Explore your academic readiness, resume feedback, and career roadmap.`
+                : "Explore your academic readiness, resume feedback, and personalized career roadmap."}
             </p>
           </div>
-          <div className="flex shrink-0 gap-3">
+          <div className="flex shrink-0 flex-wrap gap-3">
             <button
               onClick={() => onNavigate("performance")}
               className="rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#0037B0] shadow-sm hover:bg-[#F1F4F8] active:scale-[0.98] transition cursor-pointer"
             >
-              Run ML Predictor
+              {isStaff ? "Run Risk Predictor" : "Check Readiness"}
             </button>
             <button
               onClick={() => onNavigate("resume")}
               className="rounded-xl bg-white/15 backdrop-blur-sm border border-white/30 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/25 active:scale-[0.98] transition cursor-pointer"
             >
-              Analyze Resume
+              {isStaff ? "Analyze Resume" : "Review My Resume"}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Live ML Model Telemetry */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="glass-card rounded-2xl p-4">
-          <div className="flex items-center justify-between text-xs font-medium text-[#434655]">
-            <span>Performance Model R²</span>
-            <Activity className="h-4 w-4 text-[#0037B0]" />
-          </div>
-          <p className="font-display mt-2 text-2xl font-bold text-[#0F172A]">
-            {perf ? (
-              perf.r2_score.toFixed(3)
-            ) : (
-              <span className="inline-block h-7 w-16 animate-pulse rounded-md bg-slate-200 align-middle" />
-            )}
-          </p>
-          <p className="mt-1 text-xs text-[#434655]">
-            MAE: {perf ? `${perf.mae} pts` : "—"} · {perf?.dataset_rows ?? 1000} records
-          </p>
-        </div>
-
-        <div className="glass-card rounded-2xl p-4">
-          <div className="flex items-center justify-between text-xs font-medium text-[#434655]">
-            <span>Risk Classifier Accuracy</span>
-            <Award className="h-4 w-4 text-[#006A61]" />
-          </div>
-          <p className="font-display mt-2 text-2xl font-bold text-[#0F172A]">
-            {perf ? (
-              `${(perf.risk_accuracy * 100).toFixed(1)}%`
-            ) : (
-              <span className="inline-block h-7 w-16 animate-pulse rounded-md bg-slate-200 align-middle" />
-            )}
-          </p>
-          <p className="mt-1 text-xs text-[#434655]">RandomForestClassifier (120 trees)</p>
-        </div>
-
-        <div className="glass-card rounded-2xl p-4">
-          <div className="flex items-center justify-between text-xs font-medium text-[#434655]">
-            <span>Career Engine Accuracy</span>
-            <Briefcase className="h-4 w-4 text-[#1D4ED8]" />
-          </div>
-          <p className="font-display mt-2 text-2xl font-bold text-[#0F172A]">
-            {career ? (
-              `${(career.accuracy * 100).toFixed(1)}%`
-            ) : (
-              <span className="inline-block h-7 w-16 animate-pulse rounded-md bg-slate-200 align-middle" />
-            )}
-          </p>
-          <p className="mt-1 text-xs text-[#434655]">
-            TF-IDF + RF across {career?.num_tracks ?? 8} tracks
-          </p>
-        </div>
-
-        <div className="glass-card rounded-2xl p-4">
-          <div className="flex items-center justify-between text-xs font-medium text-[#434655]">
-            <span>Managed Student Cohort</span>
-            <Users className="h-4 w-4 text-[#006A61]" />
-          </div>
-          <p className="font-display mt-2 text-2xl font-bold text-[#0F172A]">
-            {isAuthenticated ? studentCount : "Protected"}
-          </p>
-          <p className="mt-1 text-xs text-[#434655]">
-            {isAuthenticated
-              ? `Avg GPA: ${avgGpa} · Avg Att: ${avgAtt}%`
-              : "Staff sign-in required"}
-          </p>
-        </div>
-      </div>
-
-      {/* Cohort Risk Distribution Bar */}
-      {studentCount > 0 && (
-        <div className="glass-card rounded-2xl p-5">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h3 className="text-sm font-semibold text-slate-800">Cohort Risk Distribution</h3>
-              <p className="text-xs text-slate-500">
-                Real-time academic risk breakdown across {studentCount} managed students
+      {/* Role-Specific Summary Cards */}
+      {isStaff ? (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="glass-card rounded-2xl p-4">
+              <div className="flex items-center justify-between text-xs font-medium text-[#434655]">
+                <span>Managed Student Cohort</span>
+                <Users className="h-4 w-4 text-[#006A61]" />
+              </div>
+              <p className="font-display mt-2 text-2xl font-bold text-[#0F172A]">
+                {studentCount}
+              </p>
+              <p className="mt-1 text-xs text-[#434655]">
+                Avg GPA: {avgGpa} · Avg Att: {avgAtt}%
               </p>
             </div>
-            <div className="flex gap-4 text-xs font-medium">
-              <span className="flex items-center gap-1.5 text-emerald-700">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Low ({lowCount})
-              </span>
-              <span className="flex items-center gap-1.5 text-amber-700">
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Medium ({medCount})
-              </span>
-              <span className="flex items-center gap-1.5 text-rose-700">
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-500" /> High ({highCount})
-              </span>
+
+            <div className="glass-card rounded-2xl p-4">
+              <div className="flex items-center justify-between text-xs font-medium text-[#434655]">
+                <span>Performance Model R²</span>
+                <Activity className="h-4 w-4 text-[#0037B0]" />
+              </div>
+              <p className="font-display mt-2 text-2xl font-bold text-[#0F172A]">
+                {perf ? (
+                  perf.r2_score.toFixed(3)
+                ) : (
+                  <span className="inline-block h-7 w-16 animate-pulse rounded-md bg-slate-200 align-middle" />
+                )}
+              </p>
+              <p className="mt-1 text-xs text-[#434655]">
+                MAE: {perf ? `${perf.mae} pts` : "—"} · {perf?.dataset_rows ?? 1000} records
+              </p>
+            </div>
+
+            <div className="glass-card rounded-2xl p-4">
+              <div className="flex items-center justify-between text-xs font-medium text-[#434655]">
+                <span>Risk Classifier Accuracy</span>
+                <Award className="h-4 w-4 text-[#006A61]" />
+              </div>
+              <p className="font-display mt-2 text-2xl font-bold text-[#0F172A]">
+                {perf ? (
+                  `${(perf.risk_accuracy * 100).toFixed(1)}%`
+                ) : (
+                  <span className="inline-block h-7 w-16 animate-pulse rounded-md bg-slate-200 align-middle" />
+                )}
+              </p>
+              <p className="mt-1 text-xs text-[#434655]">Low / Medium / High Risk</p>
+            </div>
+
+            <div className="glass-card rounded-2xl p-4">
+              <div className="flex items-center justify-between text-xs font-medium text-[#434655]">
+                <span>Career Engine Accuracy</span>
+                <Briefcase className="h-4 w-4 text-[#1D4ED8]" />
+              </div>
+              <p className="font-display mt-2 text-2xl font-bold text-[#0F172A]">
+                {career ? (
+                  `${(career.accuracy * 100).toFixed(1)}%`
+                ) : (
+                  <span className="inline-block h-7 w-16 animate-pulse rounded-md bg-slate-200 align-middle" />
+                )}
+              </p>
+              <p className="mt-1 text-xs text-[#434655]">
+                Across {career?.num_tracks ?? 8} career tracks
+              </p>
             </div>
           </div>
-          <div className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-slate-100">
-            <div
-              className="bg-emerald-500 transition-all duration-500 ease-out"
-              style={{ width: `${(lowCount / studentCount) * 100}%` }}
-            />
-            <div
-              className="bg-amber-400 transition-all duration-500 ease-out"
-              style={{ width: `${(medCount / studentCount) * 100}%` }}
-            />
-            <div
-              className="bg-rose-500 transition-all duration-500 ease-out"
-              style={{ width: `${(highCount / studentCount) * 100}%` }}
-            />
+
+          {studentCount > 0 && (
+            <div className="glass-card rounded-2xl p-5">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 className="font-display text-sm font-semibold text-[#0F172A]">
+                    Cohort Risk Distribution
+                  </h3>
+                  <p className="text-xs text-[#434655]">
+                    Real-time academic risk breakdown across {studentCount} managed students
+                  </p>
+                </div>
+                <div className="flex gap-4 text-xs font-medium">
+                  <span className="flex items-center gap-1.5 text-emerald-700">
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Low ({lowCount})
+                  </span>
+                  <span className="flex items-center gap-1.5 text-amber-700">
+                    <span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Medium ({medCount})
+                  </span>
+                  <span className="flex items-center gap-1.5 text-rose-700">
+                    <span className="h-2.5 w-2.5 rounded-full bg-rose-500" /> High ({highCount})
+                  </span>
+                </div>
+              </div>
+              <div className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="bg-emerald-500 transition-all duration-500 ease-out"
+                  style={{ width: `${(lowCount / studentCount) * 100}%` }}
+                />
+                <div
+                  className="bg-amber-400 transition-all duration-500 ease-out"
+                  style={{ width: `${(medCount / studentCount) * 100}%` }}
+                />
+                <div
+                  className="bg-rose-500 transition-all duration-500 ease-out"
+                  style={{ width: `${(highCount / studentCount) * 100}%` }}
+                />
+              </div>
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="glass-card rounded-2xl p-5">
+            <div className="flex items-center justify-between text-xs font-medium text-[#434655]">
+              <span>Student Profile</span>
+              <GraduationCap className="h-4 w-4 text-[#006A61]" />
+            </div>
+            <p className="font-display mt-2 text-lg font-bold text-[#0F172A] truncate">
+              {user.name}
+            </p>
+            <p className="mt-1 text-xs text-[#434655] truncate">
+              {user.subtitle || "Active Student Account"}
+            </p>
           </div>
+
+          <div className="glass-card rounded-2xl p-5">
+            <div className="flex items-center justify-between text-xs font-medium text-[#434655]">
+              <span>Career Tracks</span>
+              <Compass className="h-4 w-4 text-[#0037B0]" />
+            </div>
+            <p className="font-display mt-2 text-2xl font-bold text-[#0F172A]">
+              {career?.num_tracks ?? 8} Pathways
+            </p>
+            <p className="mt-1 text-xs text-[#434655]">
+              Personalized fit &amp; skill-gap roadmaps
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigate("resume")}
+            className="glass-card group rounded-2xl p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/85 hover:border-[#006A61]/35 hover:shadow-md cursor-pointer"
+          >
+            <div className="flex items-center justify-between text-xs font-medium text-[#434655]">
+              <span>Recommended Next Step</span>
+              <ArrowRight className="h-4 w-4 text-[#006A61] transition-transform duration-200 group-hover:translate-x-1" />
+            </div>
+            <p className="font-display mt-2 text-lg font-bold text-[#005750]">
+              Run a Resume Check
+            </p>
+            <p className="mt-1 text-xs text-[#434655]">
+              Upload your PDF or text resume to uncover missing skills
+            </p>
+          </button>
         </div>
       )}
 
-      {/* 7 Modules Grid */}
+      {/* Tools Grid */}
       <div>
         <h3 className="font-display mb-3 text-base font-semibold text-[#0F172A]">
-          Integrated Intelligence Modules (7 / 7)
+          {isStaff
+            ? `Advising & Intelligence Tools (${visibleModules.length})`
+            : `Your Career & Study Tools (${visibleModules.length})`}
         </h3>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {MODULES.map((m) => {
+          {visibleModules.map((m) => {
             const Icon = m.icon;
             return (
               <button
@@ -293,7 +357,7 @@ export default function OverviewModule({
                   <p className="mt-1.5 text-xs leading-relaxed text-[#434655]">{m.desc}</p>
                 </div>
                 <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#0037B0]">
-                  <span>Open module</span>
+                  <span>Open tool</span>
                   <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
                 </div>
               </button>

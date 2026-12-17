@@ -356,7 +356,7 @@ export default function HomePage() {
             <OverviewModule
               metrics={metrics}
               students={students}
-              isAuthenticated={user?.role === "staff"}
+              user={user}
               onNavigate={setActive}
             />
           )}
