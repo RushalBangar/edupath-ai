@@ -84,14 +84,9 @@ npm run dev
 ```
 Open [http://localhost:3000](http://localhost:3000). Next.js automatically proxies `/api/ml/*` to `http://127.0.0.1:8000` (configurable via `BACKEND_URL`).
 
-### 3. Run with Docker (Single Container)
+### 3. Run with Docker
 ```bash
 docker build -t edupath-ai .
 docker run -p 8080:8080 edupath-ai
 ```
 Open [http://localhost:8080](http://localhost:8080).
-
-### 4. Split Deployment (Vercel Frontend + Render Backend)
-- **Backend (Render):** Deploy `backend/` using [`render.yaml`](render.yaml) (or a Python Web Service with root directory `backend`, build `pip install -r requirements.txt`, start `uvicorn main:app --host 0.0.0.0 --port $PORT`). Set `DATABASE_URL`, `AUTH_SECRET`, `ADMIN_PASSWORD`, and `STUDENT_PASSWORD`.
-- **Frontend (Vercel):** Import the repo in Vercel with **Root Directory** set to `frontend` and add environment variable:
-  - `NEXT_PUBLIC_API_URL=https://<your-render-backend>.onrender.com` (direct API calls, recommended for Render free-tier cold starts) or `BACKEND_URL=https://<your-render-backend>.onrender.com` (for `/api/ml/*` proxy rewrites).
