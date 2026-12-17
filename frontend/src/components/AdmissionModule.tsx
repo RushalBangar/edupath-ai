@@ -16,8 +16,8 @@ interface ProgramResult {
 }
 
 export default function AdmissionModule() {
-  const [gpa, setGpa] = useState(3.45);
-  const [testScore, setTestScore] = useState(312);
+  const [gpa, setGpa] = useState(8.2);
+  const [testScore, setTestScore] = useState(88);
   const [skillsText, setSkillsText] = useState("python, statistics, machine learning, sql");
   const [essays, setEssays] = useState(4);
   const [extra, setExtra] = useState(4);
@@ -48,7 +48,7 @@ export default function AdmissionModule() {
   );
 
   useEffect(() => {
-    evaluate(3.45, 312, "python, statistics, machine learning, sql", 4, 4);
+    evaluate(8.2, 88, "python, statistics, machine learning, sql", 4, 4);
   }, [evaluate]);
 
   const handleEvaluate = async (e: React.FormEvent) => {
@@ -76,37 +76,37 @@ export default function AdmissionModule() {
       >
         <div>
           <label className="block text-xs font-semibold text-slate-600">
-            GPA (0.0 - 4.0): <span className="text-indigo-600">{gpa.toFixed(2)}</span>
+            CGPA (0 - 10.0): <span className="text-[#0037B0]">{gpa.toFixed(2)}</span>
           </label>
           <input
             type="range"
-            min="2.0"
-            max="4.0"
-            step="0.05"
+            min="4.0"
+            max="10.0"
+            step="0.1"
             value={gpa}
             onChange={(e) => setGpa(parseFloat(e.target.value))}
-            className="mt-2 w-full accent-indigo-600"
+            className="mt-2 w-full accent-[#0037B0]"
           />
         </div>
 
         <div>
           <label className="block text-xs font-semibold text-slate-600">
-            GRE / Test Score: <span className="text-indigo-600">{testScore}</span>
+            CET / JEE / GATE %ile: <span className="text-[#0037B0]">{testScore}</span>
           </label>
           <input
             type="range"
-            min="260"
-            max="340"
+            min="40"
+            max="100"
             step="1"
             value={testScore}
             onChange={(e) => setTestScore(parseInt(e.target.value, 10))}
-            className="mt-2 w-full accent-indigo-600"
+            className="mt-2 w-full accent-[#0037B0]"
           />
         </div>
 
         <div>
           <label className="block text-xs font-semibold text-slate-600">
-            SOP & Essays (1-5): <span className="text-indigo-600">{essays}/5</span>
+            Projects &amp; Labs (1-5): <span className="text-[#0037B0]">{essays}/5</span>
           </label>
           <input
             type="range"
@@ -115,13 +115,13 @@ export default function AdmissionModule() {
             step="1"
             value={essays}
             onChange={(e) => setEssays(parseInt(e.target.value, 10))}
-            className="mt-2 w-full accent-indigo-600"
+            className="mt-2 w-full accent-[#0037B0]"
           />
         </div>
 
         <div>
           <label className="block text-xs font-semibold text-slate-600">
-            Research / Extracurriculars: <span className="text-indigo-600">{extra}/5</span>
+            Internships / Hackathons: <span className="text-[#0037B0]">{extra}/5</span>
           </label>
           <input
             type="range"

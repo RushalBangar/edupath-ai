@@ -14,15 +14,15 @@ interface PerfResult {
 }
 
 const PRESETS = [
-  { label: "Honors Profile", att: 94, hrs: 22, gpa: 3.75, assign: 96, quiz: 91, tut: 1 },
-  { label: "Borderline", att: 76, hrs: 12, gpa: 2.95, assign: 75, quiz: 70, tut: 1 },
-  { label: "At-Risk Alert", att: 58, hrs: 6, gpa: 2.25, assign: 55, quiz: 52, tut: 0 },
+  { label: "Topper (9+ CGPA)", att: 94, hrs: 22, gpa: 9.2, assign: 96, quiz: 91, tut: 1 },
+  { label: "Borderline (75% Att)", att: 75, hrs: 12, gpa: 7.2, assign: 75, quiz: 70, tut: 1 },
+  { label: "Defaulter Alert (<75%)", att: 62, hrs: 6, gpa: 5.8, assign: 55, quiz: 52, tut: 0 },
 ];
 
 export default function PerformanceModule() {
   const [attendance, setAttendance] = useState(86);
   const [studyHours, setStudyHours] = useState(16);
-  const [prevGpa, setPrevGpa] = useState(3.25);
+  const [prevGpa, setPrevGpa] = useState(7.8);
   const [assignments, setAssignments] = useState(88);
   const [quizAvg, setQuizAvg] = useState(80);
   const [tutoring, setTutoring] = useState(2);
@@ -53,7 +53,7 @@ export default function PerformanceModule() {
     predict({
       attendance_rate: 86,
       study_hours_per_week: 16,
-      previous_gpa: 3.25,
+      previous_gpa: 7.8,
       assignment_completion: 88,
       quiz_avg: 80,
       tutoring_sessions: 2,
@@ -97,9 +97,9 @@ export default function PerformanceModule() {
             <Activity className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-900">Student Performance Prediction</h2>
-            <p className="text-sm text-slate-500">
-              Trained Random Forest Regressor & Classifier predicting final score, GPA, and risk tier.
+            <h2 className="font-display text-xl font-bold text-[#0F172A]">Student Performance Prediction</h2>
+            <p className="text-sm text-[#434655]">
+              Predict End-Sem score, 10-point SGPA, and 75% attendance defaulter risk.
             </p>
           </div>
         </div>
@@ -155,24 +155,24 @@ export default function PerformanceModule() {
 
           <div>
             <label className="flex justify-between text-xs font-semibold text-slate-600">
-              <span>Previous GPA</span>
-              <span className="text-indigo-600">{prevGpa.toFixed(2)}</span>
+              <span>Previous CGPA (out of 10)</span>
+              <span className="text-[#0037B0]">{prevGpa.toFixed(2)}</span>
             </label>
             <input
               type="range"
-              min="1.5"
-              max="4.0"
-              step="0.05"
+              min="4.0"
+              max="10.0"
+              step="0.1"
               value={prevGpa}
               onChange={(e) => setPrevGpa(Number(e.target.value))}
-              className="mt-1.5 w-full accent-indigo-600"
+              className="mt-1.5 w-full accent-[#0037B0]"
             />
           </div>
 
           <div>
             <label className="flex justify-between text-xs font-semibold text-slate-600">
-              <span>Assignment Completion</span>
-              <span className="text-indigo-600">{assignments}%</span>
+              <span>Term-Work / Lab Completion</span>
+              <span className="text-[#0037B0]">{assignments}%</span>
             </label>
             <input
               type="range"
@@ -235,7 +235,7 @@ export default function PerformanceModule() {
                   </p>
                 </div>
                 <div className="glass-card rounded-2xl p-4">
-                  <span className="text-xs font-medium text-[#434655]">Projected GPA</span>
+                  <span className="text-xs font-medium text-[#434655]">Projected SGPA (10-pt)</span>
                   <p className="font-display mt-1 text-3xl font-bold text-[#0037B0]">
                     {result.predicted_gpa.toFixed(2)}
                   </p>

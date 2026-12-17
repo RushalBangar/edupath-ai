@@ -49,7 +49,7 @@ app.add_middleware(
 class PerformancePredictRequest(BaseModel):
     attendance_rate: float = Field(85.0, ge=0, le=100)
     study_hours_per_week: float = Field(16.0, ge=0, le=60)
-    previous_gpa: float = Field(3.2, ge=0, le=4.0)
+    previous_gpa: float = Field(7.8, ge=0, le=10.0)
     assignment_completion: float = Field(88.0, ge=0, le=100)
     quiz_avg: float = Field(80.0, ge=0, le=100)
     tutoring_sessions: int = Field(1, ge=0, le=20)
@@ -61,7 +61,7 @@ class CareerRecommendRequest(BaseModel):
     math_score: float = Field(80.0, ge=0, le=100)
     coding_score: float = Field(82.0, ge=0, le=100)
     communication_score: float = Field(78.0, ge=0, le=100)
-    gpa: float = Field(3.4, ge=0, le=4.0)
+    gpa: float = Field(8.1, ge=0, le=10.0)
 
 
 class ResumeAnalyzeRequest(BaseModel):
@@ -76,8 +76,8 @@ class LearningPathRequest(BaseModel):
 
 
 class AdmissionEvaluateRequest(BaseModel):
-    gpa: float = Field(3.4, ge=0, le=4.0)
-    test_score: int = Field(308, ge=200, le=340)
+    gpa: float = Field(8.2, ge=0, le=10.0)
+    test_score: int = Field(88, ge=0, le=100)
     skills: list[str] = []
     essays_strength: int = Field(4, ge=1, le=5)
     extracurriculars: int = Field(4, ge=1, le=5)
@@ -86,8 +86,8 @@ class AdmissionEvaluateRequest(BaseModel):
 class StudentCreateRequest(BaseModel):
     name: str
     program: str
-    semester: int = Field(1, ge=1, le=10)
-    gpa: float = Field(3.2, ge=0, le=4.0)
+    semester: int = Field(1, ge=1, le=8)
+    gpa: float = Field(8.0, ge=0, le=10.0)
     attendance: float = Field(85.0, ge=0, le=100)
     study_hours: float = Field(14.0, ge=0, le=60)
     target_career: str = "AI / ML Engineer"
@@ -181,9 +181,9 @@ def add_student(
     _: dict[str, Any] = Depends(require_staff),
 ) -> dict[str, Any]:
     risk = "Low"
-    if req.gpa < 2.7 or req.attendance < 70:
+    if req.gpa < 6.5 or req.attendance < 75:
         risk = "High"
-    elif req.gpa < 3.2 or req.attendance < 80:
+    elif req.gpa < 7.5 or req.attendance < 82:
         risk = "Medium"
 
     payload = {

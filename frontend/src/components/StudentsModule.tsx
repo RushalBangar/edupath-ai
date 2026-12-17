@@ -45,9 +45,9 @@ export default function StudentsModule({
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const [name, setName] = useState("");
-  const [program, setProgram] = useState("B.Tech Computer Science");
+  const [program, setProgram] = useState("B.E. AI & Data Science");
   const [semester, setSemester] = useState(4);
-  const [gpa, setGpa] = useState(3.3);
+  const [gpa, setGpa] = useState(8.1);
   const [attendance, setAttendance] = useState(86);
   const [studyHours, setStudyHours] = useState(15);
   const [targetCareer, setTargetCareer] = useState("AI / ML Engineer");
@@ -173,10 +173,10 @@ export default function StudentsModule({
           />
           <input
             type="number"
-            step="0.05"
+            step="0.1"
             min="1"
-            max="4"
-            placeholder="GPA"
+            max="10"
+            placeholder="CGPA (1-10)"
             value={gpa}
             onChange={(e) => setGpa(parseFloat(e.target.value))}
             className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none transition"
@@ -185,7 +185,7 @@ export default function StudentsModule({
             type="number"
             min="0"
             max="100"
-            placeholder="Attendance %"
+            placeholder="Attendance % (75% min)"
             value={attendance}
             onChange={(e) => setAttendance(parseFloat(e.target.value))}
             className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none transition"
@@ -193,8 +193,8 @@ export default function StudentsModule({
           <input
             type="number"
             min="1"
-            max="10"
-            placeholder="Semester"
+            max="8"
+            placeholder="Semester (1-8)"
             value={semester}
             onChange={(e) => setSemester(parseInt(e.target.value, 10))}
             className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none transition"
@@ -256,11 +256,11 @@ export default function StudentsModule({
           <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
             <tr>
               <th className="px-4 py-3">Student</th>
-              <th className="px-4 py-3">Program</th>
-              <th className="px-4 py-3">GPA</th>
+              <th className="px-4 py-3">Branch</th>
+              <th className="px-4 py-3">CGPA (10)</th>
               <th className="px-4 py-3">Attendance</th>
               <th className="px-4 py-3">Study Hrs/Wk</th>
-              <th className="px-4 py-3">Target Career</th>
+              <th className="px-4 py-3">T&amp;P Target Role</th>
               <th className="px-4 py-3">Risk Status</th>
             </tr>
           </thead>
@@ -289,7 +289,15 @@ export default function StudentsModule({
                     </td>
                     <td className="px-4 py-3 text-slate-600">{s.program}</td>
                     <td className="px-4 py-3 font-semibold text-slate-900">{s.gpa.toFixed(2)}</td>
-                    <td className="px-4 py-3 text-slate-600">{s.attendance}%</td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`font-medium ${
+                          s.attendance < 75 ? "text-rose-600 font-semibold" : "text-slate-600"
+                        }`}
+                      >
+                        {s.attendance}%{s.attendance < 75 ? " (Defaulter)" : ""}
+                      </span>
+                    </td>
                     <td className="px-4 py-3 text-slate-600">{s.study_hours}h</td>
                     <td className="px-4 py-3 text-slate-600">{s.target_career}</td>
                     <td className="px-4 py-3">

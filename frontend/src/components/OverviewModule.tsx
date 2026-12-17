@@ -189,7 +189,7 @@ export default function OverviewModule({
                 {studentCount}
               </p>
               <p className="mt-1 text-xs text-[#434655]">
-                Avg GPA: {avgGpa} · Avg Att: {avgAtt}%
+                Avg CGPA: {avgGpa} · Avg Att: {avgAtt}%
               </p>
             </div>
 

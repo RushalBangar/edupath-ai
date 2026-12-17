@@ -32,7 +32,7 @@ CAREER_PROFILES: dict[str, dict[str, Any]] = {
             "deep learning", "nlp", "transformers", "docker", "mlops", "sql", "git",
         ],
         "interests": ["artificial intelligence", "research", "models", "automation", "neural networks"],
-        "avg_salary": "$135,000 - $185,000",
+        "avg_salary": "₹10 – ₹22 LPA",
         "demand_growth": "+36% (5-yr)",
         "description": "Designs, trains, and deploys production machine learning and LLM systems.",
     },
@@ -42,7 +42,7 @@ CAREER_PROFILES: dict[str, dict[str, Any]] = {
             "fastapi", "postgresql", "rest api", "docker", "tailwind", "git",
         ],
         "interests": ["web development", "product building", "ui", "apis", "software engineering"],
-        "avg_salary": "$110,000 - $155,000",
+        "avg_salary": "₹7 – ₹16 LPA",
         "demand_growth": "+25% (5-yr)",
         "description": "Builds end-to-end scalable web applications across frontend, backend, and databases.",
     },
@@ -52,7 +52,7 @@ CAREER_PROFILES: dict[str, dict[str, Any]] = {
             "data visualization", "tableau", "a/b testing", "feature engineering",
         ],
         "interests": ["analytics", "statistics", "storytelling", "business insights", "experimentation"],
-        "avg_salary": "$120,000 - $165,000",
+        "avg_salary": "₹8 – ₹18 LPA",
         "demand_growth": "+31% (5-yr)",
         "description": "Extracts actionable insights and predictive models from complex organizational data.",
     },
@@ -62,7 +62,7 @@ CAREER_PROFILES: dict[str, dict[str, Any]] = {
             "linux", "bash", "python", "prometheus", "networking", "security",
         ],
         "interests": ["infrastructure", "cloud", "reliability", "automation", "scalability"],
-        "avg_salary": "$125,000 - $170,000",
+        "avg_salary": "₹9 – ₹19 LPA",
         "demand_growth": "+28% (5-yr)",
         "description": "Architects resilient cloud infrastructure, CI/CD pipelines, and observability systems.",
     },
@@ -72,7 +72,7 @@ CAREER_PROFILES: dict[str, dict[str, Any]] = {
             "cryptography", "cloud security", "incident response", "owasp", "firewalls",
         ],
         "interests": ["security", "ethical hacking", "defense", "risk", "forensics"],
-        "avg_salary": "$108,000 - $150,000",
+        "avg_salary": "₹7 – ₹15 LPA",
         "demand_growth": "+32% (5-yr)",
         "description": "Protects applications, networks, and cloud workloads from emerging cyber threats.",
     },
@@ -82,7 +82,7 @@ CAREER_PROFILES: dict[str, dict[str, Any]] = {
             "agile", "jira", "analytics", "wireframing", "stakeholder management",
         ],
         "interests": ["leadership", "strategy", "users", "business", "innovation"],
-        "avg_salary": "$125,000 - $175,000",
+        "avg_salary": "₹10 – ₹20 LPA",
         "demand_growth": "+19% (5-yr)",
         "description": "Defines product vision, prioritizes roadmaps, and aligns engineering with user value.",
     },
@@ -92,7 +92,7 @@ CAREER_PROFILES: dict[str, dict[str, Any]] = {
             "design systems", "prototyping", "user testing", "html",
         ],
         "interests": ["design", "user experience", "frontend", "visuals", "accessibility"],
-        "avg_salary": "$102,000 - $145,000",
+        "avg_salary": "₹6.5 – ₹14 LPA",
         "demand_growth": "+21% (5-yr)",
         "description": "Bridges human-centered design and frontend engineering for intuitive interfaces.",
     },
@@ -102,7 +102,7 @@ CAREER_PROFILES: dict[str, dict[str, Any]] = {
             "time series", "pandas", "risk analysis", "econometrics", "machine learning",
         ],
         "interests": ["finance", "markets", "quantitative", "risk", "economics"],
-        "avg_salary": "$118,000 - $168,000",
+        "avg_salary": "₹9 – ₹18 LPA",
         "demand_growth": "+22% (5-yr)",
         "description": "Applies statistical modeling and software engineering to financial data and risk.",
     },
@@ -154,15 +154,15 @@ def ensure_datasets() -> None:
         n = 1000
         attendance = np.clip(rng.normal(82, 12, n), 40, 100)
         study_hours = np.clip(rng.normal(15, 6, n), 2, 35)
-        prev_gpa = np.clip(rng.normal(3.1, 0.55, n), 1.5, 4.0)
+        prev_gpa = np.clip(rng.normal(7.7, 1.1, n), 4.0, 10.0)
         assignment_completion = np.clip(attendance * 0.65 + rng.normal(30, 10, n), 30, 100)
-        quiz_avg = np.clip(prev_gpa * 18 + study_hours * 0.7 + rng.normal(10, 7, n), 35, 100)
+        quiz_avg = np.clip(prev_gpa * 7.2 + study_hours * 0.7 + rng.normal(10, 7, n), 35, 100)
         tutoring = rng.integers(0, 6, n)
 
         raw_score = (
             0.28 * attendance
             + 0.75 * study_hours
-            + 8.5 * prev_gpa
+            + 3.4 * prev_gpa
             + 0.22 * assignment_completion
             + 0.25 * quiz_avg
             + 1.1 * tutoring
@@ -171,7 +171,9 @@ def ensure_datasets() -> None:
         )
         final_score = np.clip(np.round(raw_score, 1), 32.0, 99.5)
         risk_level = np.where(
-            final_score < 60, "High", np.where(final_score < 76, "Medium", "Low")
+            (final_score < 60) | (attendance < 75),
+            "High",
+            np.where(final_score < 76, "Medium", "Low"),
         )
 
         df_perf = pd.DataFrame({
@@ -198,7 +200,7 @@ def ensure_datasets() -> None:
             math_score = int(np.clip(rng.normal(82 if "AI" in career or "Data" in career or "Quant" in career else 72, 10), 45, 100))
             coding_score = int(np.clip(rng.normal(85 if "Developer" in career or "AI" in career or "Cloud" in career else 65, 11), 40, 100))
             comm_score = int(np.clip(rng.normal(86 if "Product" in career or "UI" in career else 73, 10), 45, 100))
-            gpa = round(float(np.clip(rng.normal(3.35, 0.4), 2.0, 4.0)), 2)
+            gpa = round(float(np.clip(rng.normal(8.2, 0.9), 5.0, 10.0)), 2)
             rows.append({
                 "skills_text": ", ".join(chosen_skills),
                 "interests_text": ", ".join(chosen_interests),
@@ -213,14 +215,14 @@ def ensure_datasets() -> None:
     cohort_path = DATA_DIR / "students_cohort.json"
     if not cohort_path.exists():
         sample_cohort = [
-            {"id": "STU-1001", "name": "Aarav Sharma", "program": "B.Tech Computer Science", "semester": 6, "gpa": 3.78, "attendance": 92, "study_hours": 20, "risk": "Low", "target_career": "AI / ML Engineer"},
-            {"id": "STU-1002", "name": "Maya Lin", "program": "B.S. Data Science", "semester": 4, "gpa": 3.55, "attendance": 88, "study_hours": 17, "risk": "Low", "target_career": "Data Scientist"},
-            {"id": "STU-1003", "name": "Liam O'Connor", "program": "B.Tech Software Engineering", "semester": 5, "gpa": 2.65, "attendance": 66, "study_hours": 9, "risk": "High", "target_career": "Full-Stack Developer"},
-            {"id": "STU-1004", "name": "Priya Nair", "program": "M.S. Artificial Intelligence", "semester": 2, "gpa": 3.89, "attendance": 95, "study_hours": 24, "risk": "Low", "target_career": "AI / ML Engineer"},
-            {"id": "STU-1005", "name": "Sofia Martinez", "program": "B.S. Information Security", "semester": 6, "gpa": 3.12, "attendance": 77, "study_hours": 13, "risk": "Medium", "target_career": "Cybersecurity Analyst"},
-            {"id": "STU-1006", "name": "Ethan Brooks", "program": "B.Des Interaction Design", "semester": 4, "gpa": 3.42, "attendance": 85, "study_hours": 15, "risk": "Low", "target_career": "UI / UX Engineer"},
-            {"id": "STU-1007", "name": "Zara Patel", "program": "MBA Tech Management", "semester": 3, "gpa": 2.95, "attendance": 72, "study_hours": 11, "risk": "Medium", "target_career": "Product Manager (Tech)"},
-            {"id": "STU-1008", "name": "Noah Kim", "program": "B.Tech Cloud Computing", "semester": 7, "gpa": 2.48, "attendance": 61, "study_hours": 8, "risk": "High", "target_career": "Cloud & DevOps Engineer"},
+            {"id": "STU-1001", "name": "Aarav Sharma", "program": "B.E. Computer Engineering", "semester": 6, "gpa": 8.95, "attendance": 92, "study_hours": 20, "risk": "Low", "target_career": "AI / ML Engineer"},
+            {"id": "STU-1002", "name": "Ananya Deshmukh", "program": "B.E. AI & Data Science", "semester": 4, "gpa": 8.60, "attendance": 88, "study_hours": 17, "risk": "Low", "target_career": "Data Scientist"},
+            {"id": "STU-1003", "name": "Rohan Kulkarni", "program": "B.E. Information Technology", "semester": 5, "gpa": 6.20, "attendance": 66, "study_hours": 9, "risk": "High", "target_career": "Full-Stack Developer"},
+            {"id": "STU-1004", "name": "Priya Nair", "program": "B.Tech AI & Data Science", "semester": 6, "gpa": 9.42, "attendance": 95, "study_hours": 24, "risk": "Low", "target_career": "AI / ML Engineer"},
+            {"id": "STU-1005", "name": "Sneha Joshi", "program": "B.E. E&TC Engineering", "semester": 6, "gpa": 7.35, "attendance": 77, "study_hours": 13, "risk": "Medium", "target_career": "Cybersecurity Analyst"},
+            {"id": "STU-1006", "name": "Aditya Verma", "program": "B.E. Computer Engineering", "semester": 4, "gpa": 8.15, "attendance": 85, "study_hours": 15, "risk": "Low", "target_career": "UI / UX Engineer"},
+            {"id": "STU-1007", "name": "Zara Patel", "program": "B.Tech Mechanical Engineering", "semester": 3, "gpa": 7.10, "attendance": 74, "study_hours": 11, "risk": "High", "target_career": "Product Manager (Tech)"},
+            {"id": "STU-1008", "name": "Kabir Mehta", "program": "B.E. Cloud & DevOps", "semester": 7, "gpa": 6.05, "attendance": 61, "study_hours": 8, "risk": "High", "target_career": "Cloud & DevOps Engineer"},
         ]
         cohort_path.write_text(json.dumps(sample_cohort, indent=2), encoding="utf-8")
 
@@ -228,54 +230,54 @@ def ensure_datasets() -> None:
     if not programs_path.exists():
         programs = [
             {
-                "id": "ms-ai",
-                "name": "M.S. in Artificial Intelligence",
-                "university": "TechBridge Institute of Technology",
-                "min_gpa": 3.2,
-                "min_test_score": 310,
+                "id": "mtech-ai",
+                "name": "M.Tech in Artificial Intelligence & ML",
+                "university": "COEP / Autonomous Engineering Institute",
+                "min_gpa": 7.8,
+                "min_test_score": 90,
                 "acceptance_rate": 0.24,
                 "required_skills": ["python", "linear algebra", "machine learning", "statistics"],
-                "tuition": "$38,000 / yr",
+                "tuition": "₹95,000 / yr",
             },
             {
-                "id": "ms-ds",
-                "name": "M.S. in Data Science & Analytics",
-                "university": "Pacific State University",
-                "min_gpa": 3.0,
-                "min_test_score": 302,
-                "acceptance_rate": 0.34,
-                "required_skills": ["python", "sql", "statistics", "data visualization"],
-                "tuition": "$32,000 / yr",
+                "id": "be-aids",
+                "name": "B.E. / B.Tech in AI & Data Science",
+                "university": "State University Affiliated Engineering College",
+                "min_gpa": 7.0,
+                "min_test_score": 86,
+                "acceptance_rate": 0.36,
+                "required_skills": ["python", "sql", "statistics", "mathematics"],
+                "tuition": "₹1,25,000 / yr",
             },
             {
-                "id": "btech-cs",
-                "name": "B.Tech in Computer Science (Honors)",
-                "university": "National Innovation University",
-                "min_gpa": 2.8,
-                "min_test_score": 285,
-                "acceptance_rate": 0.42,
+                "id": "be-comp",
+                "name": "B.E. / B.Tech in Computer Engineering",
+                "university": "Premier Autonomous Engineering Campus",
+                "min_gpa": 7.5,
+                "min_test_score": 92,
+                "acceptance_rate": 0.28,
                 "required_skills": ["programming", "algorithms", "mathematics"],
-                "tuition": "$18,500 / yr",
+                "tuition": "₹1,40,000 / yr",
             },
             {
-                "id": "ms-cyber",
-                "name": "M.S. in Cybersecurity & Cloud Systems",
-                "university": "Vanguard Polytech",
-                "min_gpa": 2.9,
-                "min_test_score": 295,
+                "id": "mtech-cloud",
+                "name": "M.Tech in Cloud & Cybersecurity Systems",
+                "university": "IIIT / National Institute Track",
+                "min_gpa": 7.2,
+                "min_test_score": 82,
                 "acceptance_rate": 0.38,
                 "required_skills": ["networking", "linux", "security", "python"],
-                "tuition": "$34,500 / yr",
+                "tuition": "₹1,60,000 / yr",
             },
             {
-                "id": "mba-tech",
-                "name": "MBA in Technology & Product Leadership",
-                "university": "Summit School of Management",
-                "min_gpa": 3.1,
-                "min_test_score": 305,
+                "id": "pgdm-tech",
+                "name": "MBA / PGDM in Tech & Product Management",
+                "university": "National Institute of Industrial Engineering",
+                "min_gpa": 7.4,
+                "min_test_score": 85,
                 "acceptance_rate": 0.29,
                 "required_skills": ["product strategy", "analytics", "communication", "leadership"],
-                "tuition": "$42,000 / yr",
+                "tuition": "₹4,50,000 / yr",
             },
         ]
         programs_path.write_text(json.dumps(programs, indent=2), encoding="utf-8")
@@ -349,22 +351,24 @@ class MLEngine:
     def predict_performance(self, payload: dict[str, float]) -> dict[str, Any]:
         row = pd.DataFrame([{k: payload[k] for k in self.perf_features}])
         predicted_score = float(np.clip(self.perf_reg.predict(row)[0], 0, 100))
-        predicted_gpa = round(float(np.clip((predicted_score / 100.0) * 4.0, 1.0, 4.0)), 2)
+        predicted_gpa = round(float(np.clip((predicted_score / 100.0) * 10.0, 4.0, 10.0)), 2)
         risk_probs = self.perf_cls.predict_proba(row)[0]
         classes = list(self.perf_cls.classes_)
         risk_level = classes[int(np.argmax(risk_probs))]
 
         recommendations = []
-        if payload["attendance_rate"] < 80:
-            recommendations.append("Increase class attendance above 85% to recover ~4–6 score points.")
+        if payload["attendance_rate"] < 75:
+            recommendations.append("Attendance is below the 75% university threshold — high risk of defaulter detention.")
+        elif payload["attendance_rate"] < 82:
+            recommendations.append("Keep attendance comfortably above 80% to maintain a safe margin over the 75% rule.")
         if payload["study_hours_per_week"] < 14:
-            recommendations.append("Add 4–6 structured study hours per week using spaced repetition.")
+            recommendations.append("Add 4–6 structured self-study hours per week for End-Sem and practical prep.")
         if payload["assignment_completion"] < 85:
-            recommendations.append("Prioritize on-time assignment submissions; this strongly drives final grades.")
+            recommendations.append("Complete lab journals and term-work submissions on time; internals strongly impact SGPA.")
         if payload["quiz_avg"] < 75:
-            recommendations.append("Schedule 1–2 weekly tutoring or practice quiz sessions on weak topics.")
+            recommendations.append("Attend 1–2 weekly PTG mentor/remedial sessions on weak unit-test topics.")
         if not recommendations:
-            recommendations.append("Strong academic trajectory! Maintain current study cadence and explore honors projects.")
+            recommendations.append("Strong academic trajectory! Maintain your study cadence and focus on T&P placement projects.")
 
         return {
             "predicted_score": round(predicted_score, 1),
@@ -524,8 +528,8 @@ class MLEngine:
         evaluated = []
 
         for prog in programs:
-            gpa_delta = (gpa - prog["min_gpa"]) * 1.8
-            test_delta = (test_score - prog["min_test_score"]) / 20.0
+            gpa_delta = (gpa - prog["min_gpa"]) * 0.85
+            test_delta = (test_score - prog["min_test_score"]) / 10.0
             req = set(prog["required_skills"])
             skill_overlap = len(user_skills & req) / max(len(req), 1)
             bonus = (essays_strength - 3) * 0.25 + (extracurriculars - 3) * 0.15 + skill_overlap * 1.1
@@ -545,9 +549,9 @@ class MLEngine:
                 "tier": tier,
                 "missing_prerequisites": missing_reqs,
                 "action_item": (
-                    f"Strengthen prerequisites ({', '.join(missing_reqs)}) and tailor SOP."
+                    f"Strengthen prerequisites ({', '.join(missing_reqs)}) before CAP / counseling rounds."
                     if missing_reqs
-                    else "Strong fit! Submit early action application with faculty alignment in SOP."
+                    else "Strong fit! Prioritize this branch in CAP / counseling preference order."
                 ),
             })
 
