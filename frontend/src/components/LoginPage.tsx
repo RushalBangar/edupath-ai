@@ -2,12 +2,10 @@
 
 import React, { useState } from "react";
 import {
-  Activity,
   ArrowRight,
-  Briefcase,
+  CheckCircle2,
   Eye,
   EyeOff,
-  FileText,
   GraduationCap,
   Loader2,
   Lock,
@@ -20,7 +18,7 @@ import type { AuthUser, StudentRecord } from "@/components/StudentsModule";
 import type { PortalRole } from "@/components/AuthModal";
 
 interface LoginPageProps {
-  backendStatus: "connecting" | "online" | "offline";
+  backendStatus?: "connecting" | "online" | "offline";
   onAuthSuccess: (user: AuthUser, students: StudentRecord[]) => void;
 }
 
@@ -30,32 +28,40 @@ const ROLE_COPY: Record<
     badgeText: string;
     headline: string;
     subtitle: string;
+    highlights: string[];
     emailLabel: string;
-    emailPlaceholder: string;
     cta: string;
   }
 > = {
   student: {
-    badgeText: "Student Intelligence Gateway",
+    badgeText: "Student Portal",
     headline: "Your AI Co-Pilot for Academics & Careers",
     subtitle:
-      "Evaluate university admissions, predict academic performance, audit your resume for ATS, and build personalized career roadmaps.",
-    emailLabel: "Student Email Address",
-    emailPlaceholder: "student@edupath.ai",
+      "Plan your academic path, check admission readiness, and prepare for your next career step in one place.",
+    highlights: [
+      "Evaluate university admission eligibility and missing prerequisites",
+      "Receive tailored resume feedback and structured career roadmaps",
+      "Practice role-specific technical and behavioral interviews",
+    ],
+    emailLabel: "University Email",
     cta: "Sign In to Student Portal",
   },
   staff: {
-    badgeText: "Faculty & Staff Gateway",
-    headline: "Cohort Analytics & Early-Warning Risk AI",
+    badgeText: "Faculty & Staff Portal",
+    headline: "Unified Student Advising & Risk Insights",
     subtitle:
-      "Monitor student GPA, attendance trends, and ML-predicted academic risk tiers from one unified advising workspace.",
-    emailLabel: "Staff Email Address",
-    emailPlaceholder: "admin@edupath.ai",
+      "Monitor student progress, identify early academic risk, and support cohort success from a single workspace.",
+    highlights: [
+      "Track cohort GPA, attendance, and early-warning risk flags",
+      "Predict student outcomes to plan timely academic interventions",
+      "Role-restricted access protecting student records",
+    ],
+    emailLabel: "Staff Email",
     cta: "Sign In to Staff Portal",
   },
 };
 
-export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPageProps) {
+export default function LoginPage({ onAuthSuccess }: LoginPageProps) {
   const [portal, setPortal] = useState<PortalRole>("student");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -63,6 +69,7 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [helpNotice, setHelpNotice] = useState<string | null>(null);
 
   const isStaff = portal === "staff";
   const copy = ROLE_COPY[portal];
@@ -70,6 +77,7 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setHelpNotice(null);
     setLoading(true);
     try {
       const res = await apiPost<{ access_token: string; user: AuthUser }>("/api/auth/login", {
@@ -87,7 +95,7 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
       setError(
         isStaff
           ? "Invalid staff credentials. Please check your faculty email and password."
-          : "Invalid student credentials. Please check your campus email and password."
+          : "Invalid student credentials. Please check your university email and password."
       );
     } finally {
       setLoading(false);
@@ -106,16 +114,14 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
             : "radial-gradient(circle at 12% 18%, rgba(202, 211, 255, 0.85) 0%, transparent 44%), radial-gradient(circle at 86% 16%, rgba(134, 242, 228, 0.82) 0%, transparent 44%), radial-gradient(circle at 52% 88%, rgba(0, 106, 97, 0.22) 0%, transparent 50%), radial-gradient(circle at 18% 82%, rgba(13, 148, 136, 0.22) 0%, transparent 44%), linear-gradient(135deg, #F7FAFE 0%, #EAF2FC 50%, #E2F5F2 100%)",
         }}
       />
-      {/* Subtle architectural dot-grid texture */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.065]"
+        className="pointer-events-none absolute inset-0 opacity-[0.06]"
         style={{
           backgroundImage: "radial-gradient(#0037B0 0.85px, transparent 0.85px)",
           backgroundSize: "26px 26px",
         }}
       />
-      {/* Drifting luminous ambient orbs */}
       <div
         aria-hidden="true"
         className={`animate-float-slow pointer-events-none absolute -top-24 left-[12%] h-96 w-96 rounded-full blur-3xl transition-colors duration-700 ${
@@ -134,20 +140,19 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
       />
 
       {/* Main Frosted Glass Portal Container */}
-      <main className="animate-fade-slide-up relative z-10 w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden bg-white/45 backdrop-blur-xl ring-1 ring-inset ring-white/85 border border-white/60 shadow-[0_32px_80px_-16px_rgba(0,55,176,0.18)]">
-        {/* Specular top-edge glass highlight */}
+      <main className="animate-fade-slide-up relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden bg-white/45 backdrop-blur-xl ring-1 ring-inset ring-white/85 border border-white/60 shadow-[0_32px_80px_-16px_rgba(0,55,176,0.18)]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-95"
         />
-        {/* Left Panel: Brand, Role Context & AI Capabilities */}
+
+        {/* Left Panel: Focused Brand & Role Context */}
         <section
-          className={`lg:col-span-6 p-6 sm:p-8 lg:p-12 backdrop-blur-md border-b lg:border-b-0 lg:border-r border-white/55 flex flex-col justify-between gap-8 transition-colors duration-500 ${
+          className={`lg:col-span-5 p-6 sm:p-8 lg:p-10 backdrop-blur-md border-b lg:border-b-0 lg:border-r border-white/55 flex flex-col justify-between gap-8 transition-colors duration-500 ${
             isStaff ? "bg-[#0037B0]/[0.07]" : "bg-[#006A61]/[0.06]"
           }`}
         >
           <div className="flex flex-col gap-6">
-            {/* Brand Header */}
             <header className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0037B0] to-[#006A61] text-white flex items-center justify-center shadow-[0_8px_20px_-4px_rgba(0,55,176,0.35)]">
                 <Sparkles className="h-5 w-5" />
@@ -159,20 +164,19 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
                 >
                   EduPathAI
                 </span>
-                <span className="text-xs text-[#434655]">
+                <span className="text-xs font-medium text-[#334155]">
                   Education &amp; Career Intelligence
                 </span>
               </div>
             </header>
 
-            {/* Role-Aware Gateway Badge & Hero Copy */}
             <div key={portal} className="animate-fade-slide-up flex flex-col gap-4">
               <div className="flex items-center">
                 <span
-                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 backdrop-blur-md border text-xs font-medium uppercase tracking-wider shadow-xs ${
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 backdrop-blur-md border text-xs font-semibold tracking-wide shadow-xs ${
                     isStaff
-                      ? "border-[#0037B0]/25 text-[#0037B0]"
-                      : "border-[#006A61]/25 text-[#006A61]"
+                      ? "border-[#0037B0]/30 text-[#0037B0]"
+                      : "border-[#006A61]/30 text-[#006A61]"
                   }`}
                 >
                   {isStaff ? (
@@ -184,89 +188,56 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
                 </span>
               </div>
 
-              <div className="flex flex-col gap-3">
-                <h1
-                  className="text-[32px] leading-[38px] lg:text-[42px] lg:leading-[50px] font-bold tracking-[-0.75px] text-[#181C1F] text-balance"
-                  style={{ fontFamily: "var(--font-space-grotesk), sans-serif" }}
-                >
-                  {copy.headline}
-                </h1>
-                <p className="text-base leading-6 text-[#434655] max-w-prose">
-                  {copy.subtitle}
-                </p>
-              </div>
-            </div>
+              <h1
+                className="text-[28px] leading-[34px] lg:text-[34px] lg:leading-[42px] font-bold tracking-[-0.5px] text-[#181C1F] text-balance"
+                style={{ fontFamily: "var(--font-space-grotesk), sans-serif" }}
+              >
+                {copy.headline}
+              </h1>
 
-            {/* 3 Frosted Glass Feature Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-              <article className="group p-4 rounded-2xl bg-white/55 backdrop-blur-md ring-1 ring-inset ring-white/85 border border-white/60 shadow-sm flex flex-col gap-2.5 transition-all duration-200 hover:-translate-y-1 hover:bg-white/75 hover:border-[#0D9488]/35 hover:shadow-[0_10px_24px_-6px_rgba(0,106,97,0.18)]">
-                <div className="w-8 h-8 rounded-lg bg-[#86F2E4]/85 text-[#006F66] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-                  <Activity className="h-4 w-4" />
-                </div>
-                <header className="flex flex-col gap-0.5">
-                  <h2 className="text-sm font-semibold text-[#181C1F]">Performance ML</h2>
-                  <p className="text-xs text-[#434655] tabular-nums">93.5% risk accuracy</p>
-                </header>
-              </article>
+              <p className="text-sm leading-6 text-[#334155]">{copy.subtitle}</p>
 
-              <article className="group p-4 rounded-2xl bg-white/55 backdrop-blur-md ring-1 ring-inset ring-white/85 border border-white/60 shadow-sm flex flex-col gap-2.5 transition-all duration-200 hover:-translate-y-1 hover:bg-white/75 hover:border-[#0037B0]/35 hover:shadow-[0_10px_24px_-6px_rgba(0,55,176,0.18)]">
-                <div className="w-8 h-8 rounded-lg bg-[#CAD3FF]/85 text-[#0037B0] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-                  <FileText className="h-4 w-4" />
-                </div>
-                <header className="flex flex-col gap-0.5">
-                  <h2 className="text-sm font-semibold text-[#181C1F]">ATS Resume AI</h2>
-                  <p className="text-xs text-[#434655]">TF-IDF &amp; skill gaps</p>
-                </header>
-              </article>
-
-              <article className="group p-4 rounded-2xl bg-white/55 backdrop-blur-md ring-1 ring-inset ring-white/85 border border-white/60 shadow-sm flex flex-col gap-2.5 transition-all duration-200 hover:-translate-y-1 hover:bg-white/75 hover:border-[#0D9488]/35 hover:shadow-[0_10px_24px_-6px_rgba(0,106,97,0.18)]">
-                <div className="w-8 h-8 rounded-lg bg-[#86F2E4]/85 text-[#006F66] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-                  <Briefcase className="h-4 w-4" />
-                </div>
-                <header className="flex flex-col gap-0.5">
-                  <h2 className="text-sm font-semibold text-[#181C1F]">8 Career Tracks</h2>
-                  <p className="text-xs text-[#434655]">Roadmaps &amp; prep</p>
-                </header>
-              </article>
+              <ul className="mt-2 space-y-3">
+                {copy.highlights.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5 text-sm text-[#1E293B]">
+                    <CheckCircle2
+                      className={`mt-0.5 h-4 w-4 shrink-0 ${
+                        isStaff ? "text-[#0037B0]" : "text-[#006A61]"
+                      }`}
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
 
-          {/* Left Footer Metadata */}
-          <footer className="pt-4 border-t border-white/60 flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 text-[#434655]">
-              <Lock className="h-4 w-4 text-[#006A61]" />
-              <span className="text-xs font-medium">Role-based protected access</span>
-            </div>
-            <span
-              className="text-[13px] font-medium text-[#434655] tabular-nums"
-              style={{ fontFamily: "var(--font-ibm-plex-mono), monospace" }}
-            >
-              7 Integrated AI Modules
-            </span>
+          <footer className="pt-4 border-t border-white/60 flex items-center gap-2 text-xs font-medium text-[#334155]">
+            <Lock className="h-4 w-4 text-[#006A61] shrink-0" />
+            <span>Role-based protected access</span>
           </footer>
         </section>
 
         {/* Right Panel: Frosted Glass Login Form */}
-        <section className="lg:col-span-6 p-6 sm:p-8 lg:p-12 bg-white/60 backdrop-blur-xl flex flex-col justify-between gap-8">
+        <section className="lg:col-span-7 p-6 sm:p-8 lg:p-12 bg-white/60 backdrop-blur-xl flex flex-col justify-between gap-8">
           <div className="flex flex-col gap-6 w-full max-w-md mx-auto">
-            {/* Form Heading */}
             <div className="flex flex-col gap-1.5">
               <h2
-                className="text-[30px] leading-[38px] font-bold tracking-[-0.5px] text-[#181C1F]"
+                className="text-[28px] leading-[36px] font-bold tracking-[-0.5px] text-[#181C1F]"
                 style={{ fontFamily: "var(--font-space-grotesk), sans-serif" }}
               >
                 Sign in to Portal
               </h2>
-              <p className="text-sm text-[#434655]">
-                Choose your role gateway to access EduPathAI
+              <p className="text-sm text-[#334155]">
+                Choose your role gateway to continue
               </p>
             </div>
 
-            {/* Role Switcher (Segmented Glass Pill) */}
+            {/* Role Switcher (High-Contrast Active Pill) */}
             <div
               role="tablist"
               aria-label="Role gateway"
-              className="grid grid-cols-2 gap-1 p-1.5 rounded-full bg-[#EBEEF2]/65 backdrop-blur-md border border-white/80 shadow-inner"
+              className="grid grid-cols-2 gap-1.5 p-1.5 rounded-full bg-[#E5E8EC]/80 backdrop-blur-md border border-white/90 shadow-inner"
             >
               <button
                 type="button"
@@ -275,11 +246,12 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
                 onClick={() => {
                   setPortal("student");
                   setError(null);
+                  setHelpNotice(null);
                 }}
                 className={`inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-full text-sm font-semibold transition-all duration-150 cursor-pointer ${
                   !isStaff
-                    ? "bg-white/95 text-[#006A61] shadow-sm ring-1 ring-[#006A61]/15"
-                    : "text-[#434655] hover:text-[#181C1F]"
+                    ? "bg-white text-[#006A61] border border-[#006A61]/30 shadow-md"
+                    : "text-[#434655] hover:text-[#181C1F] border border-transparent"
                 }`}
               >
                 <GraduationCap className="h-4 w-4" />
@@ -292,11 +264,12 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
                 onClick={() => {
                   setPortal("staff");
                   setError(null);
+                  setHelpNotice(null);
                 }}
                 className={`inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-full text-sm font-semibold transition-all duration-150 cursor-pointer ${
                   isStaff
-                    ? "bg-white/95 text-[#0037B0] shadow-sm ring-1 ring-[#0037B0]/15"
-                    : "text-[#434655] hover:text-[#181C1F]"
+                    ? "bg-white text-[#0037B0] border border-[#0037B0]/30 shadow-md"
+                    : "text-[#434655] hover:text-[#181C1F] border border-transparent"
                 }`}
               >
                 <ShieldCheck className="h-4 w-4" />
@@ -306,7 +279,6 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
 
             {/* Sign-In Form */}
             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-              {/* Email Input */}
               <label className="group flex flex-col gap-1.5 w-full">
                 <span className="text-xs font-semibold tracking-wide text-[#181C1F]">
                   {copy.emailLabel}
@@ -326,8 +298,8 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder={copy.emailPlaceholder}
-                    className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white/65 backdrop-blur-sm border border-[#C4C5D7]/70 text-[#181C1F] placeholder:text-[#434655]/65 text-sm focus:bg-white/90 focus:outline-none transition-all duration-150 ${
+                    placeholder="name@university.edu"
+                    className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white/75 backdrop-blur-sm border border-[#C4C5D7]/80 text-[#181C1F] placeholder:text-[#64748B] text-sm focus:bg-white focus:outline-none transition-all duration-150 ${
                       isStaff
                         ? "focus:border-[#0037B0] focus:ring-2 focus:ring-[#0037B0]/20"
                         : "focus:border-[#006A61] focus:ring-2 focus:ring-[#006A61]/20"
@@ -336,14 +308,28 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
                 </div>
               </label>
 
-              {/* Password Input */}
               <div className="group flex flex-col gap-1.5 w-full">
-                <label
-                  htmlFor="login-password-input"
-                  className="text-xs font-semibold tracking-wide text-[#181C1F]"
-                >
-                  Password
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="login-password-input"
+                    className="text-xs font-semibold tracking-wide text-[#181C1F]"
+                  >
+                    Password
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setHelpNotice(
+                        "Password resets are managed by your campus IT administrator. Contact your department admin for recovery."
+                      )
+                    }
+                    className={`text-xs font-semibold hover:underline cursor-pointer ${
+                      isStaff ? "text-[#0037B0]" : "text-[#006A61]"
+                    }`}
+                  >
+                    Forgot password?
+                  </button>
+                </div>
                 <div className="relative flex items-center">
                   <Lock
                     className={`h-4 w-4 text-[#434655] transition-colors absolute left-3.5 z-10 pointer-events-none ${
@@ -360,7 +346,7 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className={`w-full pl-10 pr-11 py-2.5 rounded-xl bg-white/65 backdrop-blur-sm border border-[#C4C5D7]/70 text-[#181C1F] placeholder:text-[#434655]/65 text-sm focus:bg-white/90 focus:outline-none transition-all duration-150 ${
+                    className={`w-full pl-10 pr-11 py-2.5 rounded-xl bg-white/75 backdrop-blur-sm border border-[#C4C5D7]/80 text-[#181C1F] placeholder:text-[#64748B] text-sm focus:bg-white focus:outline-none transition-all duration-150 ${
                       isStaff
                         ? "focus:border-[#0037B0] focus:ring-2 focus:ring-[#0037B0]/20"
                         : "focus:border-[#006A61] focus:ring-2 focus:ring-[#006A61]/20"
@@ -370,14 +356,13 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded-full text-[#434655] hover:bg-white/80 hover:text-[#181C1F] transition-colors duration-150 cursor-pointer"
+                    className="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded-full text-[#434655] hover:bg-white/90 hover:text-[#181C1F] transition-colors duration-150 cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
 
-              {/* Keep Signed In */}
               <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -389,18 +374,23 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
                       : "text-[#006A61] focus:ring-[#006A61]/30 accent-[#006A61]"
                   }`}
                 />
-                <span className="text-sm text-[#434655]">
+                <span className="text-sm text-[#334155]">
                   Keep me signed in on this device
                 </span>
               </label>
 
               {error && (
-                <div className="animate-fade-slide-up rounded-xl border border-[#BA1A1A]/25 bg-[#FFDAD6]/75 backdrop-blur-sm px-3.5 py-2.5 text-xs font-medium text-[#93000A]">
+                <div className="animate-fade-slide-up rounded-xl border border-[#BA1A1A]/25 bg-[#FFDAD6]/80 backdrop-blur-sm px-3.5 py-2.5 text-xs font-medium text-[#93000A]">
                   {error}
                 </div>
               )}
 
-              {/* Primary Submit CTA */}
+              {helpNotice && (
+                <div className="animate-fade-slide-up rounded-xl border border-[#0037B0]/20 bg-[#CAD3FF]/35 backdrop-blur-sm px-3.5 py-2.5 text-xs font-medium text-[#181C1F]">
+                  {helpNotice}
+                </div>
+              )}
+
               <button
                 type="submit"
                 disabled={loading}
@@ -423,39 +413,32 @@ export default function LoginPage({ backendStatus, onAuthSuccess }: LoginPagePro
                   </>
                 )}
               </button>
+
+              <p className="text-center text-xs text-[#434655]">
+                Need access?{" "}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setHelpNotice(
+                      "To request a new Student or Faculty account, please contact your institution's academic administrator."
+                    )
+                  }
+                  className={`font-semibold hover:underline cursor-pointer ${
+                    isStaff ? "text-[#0037B0]" : "text-[#006A61]"
+                  }`}
+                >
+                  Contact admin
+                </button>
+              </p>
             </form>
           </div>
 
-          {/* Right Footer Engine Status */}
-          <footer className="pt-4 border-t border-[#C4C5D7]/45 flex flex-wrap items-center justify-between gap-3 w-full max-w-md mx-auto">
-            <div className="inline-flex items-center gap-2">
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  backendStatus === "online"
-                    ? "bg-[#15803D]"
-                    : backendStatus === "connecting"
-                    ? "bg-[#B45309] animate-pulse"
-                    : "bg-[#BA1A1A]"
-                }`}
-                aria-hidden="true"
-              />
-              <span className="text-xs text-[#181C1F]">
-                ML Engine:{" "}
-                <strong className="font-semibold">
-                  {backendStatus === "online"
-                    ? "Online"
-                    : backendStatus === "connecting"
-                    ? "Connecting..."
-                    : "Offline"}
-                </strong>
-              </span>
-            </div>
-            <span
-              className="text-[13px] font-medium text-[#434655]"
-              style={{ fontFamily: "var(--font-ibm-plex-mono), monospace" }}
-            >
-              FastAPI + scikit-learn
+          <footer className="pt-4 border-t border-white/60 flex flex-wrap items-center justify-between gap-3 w-full max-w-md mx-auto text-xs text-[#434655]">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#181C1F]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#0037B0]" />
+              Secure sign-in · Institutional Portal
             </span>
+            <span>EduPathAI</span>
           </footer>
         </section>
       </main>
