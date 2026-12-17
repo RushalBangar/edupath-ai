@@ -50,15 +50,16 @@ const NAV_ITEMS: {
   id: ModuleId;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
+  roles?: ("staff" | "student")[];
 }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "admission", label: "Admission Assistant", icon: GraduationCap },
-  { id: "students", label: "Student Management", icon: Users },
+  { id: "students", label: "Student Management", icon: Users, roles: ["staff"] },
   { id: "performance", label: "Performance Predictor", icon: Activity },
-  { id: "resume", label: "Resume Analyzer", icon: FileSearch },
-  { id: "career", label: "Career Engine", icon: Briefcase },
-  { id: "learning", label: "Learning Path", icon: BookOpen },
-  { id: "interview", label: "Interview Prep", icon: MessageSquareCode },
+  { id: "admission", label: "Admission Assistant", icon: GraduationCap },
+  { id: "resume", label: "Resume Analyzer", icon: FileSearch, roles: ["student"] },
+  { id: "career", label: "Career Engine", icon: Briefcase, roles: ["student"] },
+  { id: "learning", label: "Learning Path", icon: BookOpen, roles: ["student"] },
+  { id: "interview", label: "Interview Prep", icon: MessageSquareCode, roles: ["student"] },
 ];
 
 export default function HomePage() {
@@ -141,10 +142,9 @@ export default function HomePage() {
     "Quantitative / FinTech Analyst",
   ];
 
-  const visibleNavItems =
-    user?.role === "staff"
-      ? NAV_ITEMS
-      : NAV_ITEMS.filter((item) => item.id !== "students");
+  const visibleNavItems = NAV_ITEMS.filter(
+    (item) => !item.roles || (user && item.roles.includes(user.role))
+  );
 
   if (authChecking) {
     return (

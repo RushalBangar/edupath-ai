@@ -53,22 +53,15 @@ const MODULES: {
   desc: string;
   icon: React.ComponentType<{ className?: string }>;
   badge: string;
-  staffOnly?: boolean;
+  roles?: ("staff" | "student")[];
 }[] = [
-  {
-    id: "admission",
-    title: "AI Admission Assistant",
-    desc: "Evaluate university program eligibility, admission probability, and prerequisite gaps.",
-    icon: GraduationCap,
-    badge: "Admissions",
-  },
   {
     id: "students",
     title: "Smart Student Management",
     desc: "Monitor cohort GPA, attendance, study cadence, and early-warning risk flags.",
     icon: Users,
     badge: "Cohort Tracking",
-    staffOnly: true,
+    roles: ["staff"],
   },
   {
     id: "performance",
@@ -78,11 +71,19 @@ const MODULES: {
     badge: "Readiness",
   },
   {
+    id: "admission",
+    title: "AI Admission Assistant",
+    desc: "Evaluate university program eligibility, admission probability, and prerequisite gaps.",
+    icon: GraduationCap,
+    badge: "Admissions",
+  },
+  {
     id: "resume",
     title: "AI Resume Analyzer",
     desc: "Check ATS compatibility, keyword coverage, action verbs, and measurable impact.",
     icon: FileSearch,
     badge: "Resume Review",
+    roles: ["student"],
   },
   {
     id: "career",
@@ -90,6 +91,7 @@ const MODULES: {
     desc: "Match your skills and interests to 8 high-growth technology and analytics tracks.",
     icon: Briefcase,
     badge: "Career Paths",
+    roles: ["student"],
   },
   {
     id: "learning",
@@ -97,6 +99,7 @@ const MODULES: {
     desc: "Build a week-by-week study curriculum with curated resources and milestones.",
     icon: BookOpen,
     badge: "Study Roadmap",
+    roles: ["student"],
   },
   {
     id: "interview",
@@ -104,6 +107,7 @@ const MODULES: {
     desc: "Practice role-specific technical, system design, and behavioral interview prompts.",
     icon: MessageSquareCode,
     badge: "Interview Prep",
+    roles: ["student"],
   },
 ];
 
@@ -127,9 +131,9 @@ export default function OverviewModule({
     ? (students.reduce((acc, s) => acc + s.attendance, 0) / studentCount).toFixed(1)
     : "—";
 
-  const visibleModules = isStaff
-    ? MODULES
-    : MODULES.filter((m) => !m.staffOnly);
+  const visibleModules = MODULES.filter(
+    (m) => !m.roles || m.roles.includes(user.role)
+  );
 
   return (
     <div className="space-y-6">
@@ -157,16 +161,16 @@ export default function OverviewModule({
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
             <button
-              onClick={() => onNavigate("performance")}
+              onClick={() => onNavigate(isStaff ? "students" : "performance")}
               className="rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#0037B0] shadow-sm hover:bg-[#F1F4F8] active:scale-[0.98] transition cursor-pointer"
             >
-              {isStaff ? "Run Risk Predictor" : "Check Readiness"}
+              {isStaff ? "Manage Cohort" : "Check Readiness"}
             </button>
             <button
-              onClick={() => onNavigate("resume")}
+              onClick={() => onNavigate(isStaff ? "performance" : "resume")}
               className="rounded-xl bg-white/15 backdrop-blur-sm border border-white/30 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/25 active:scale-[0.98] transition cursor-pointer"
             >
-              {isStaff ? "Analyze Resume" : "Review My Resume"}
+              {isStaff ? "Predict Student Risk" : "Review My Resume"}
             </button>
           </div>
         </div>
