@@ -446,7 +446,9 @@ async def analyze_resume_upload(
 
     if len(text.strip()) < 20:
         raise HTTPException(status_code=400, detail="Could not extract enough text from uploaded resume.")
-    return ml_engine.analyze_resume(text, target_role)
+    analysis = ml_engine.analyze_resume(text, target_role)
+    analysis["extracted_text"] = text.strip()
+    return analysis
 
 
 @app.post("/api/learning-path/generate")

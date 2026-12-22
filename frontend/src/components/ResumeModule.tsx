@@ -15,6 +15,7 @@ interface ResumeResult {
   quantified_metrics_count: number;
   action_verbs_used: string[];
   suggestions: string[];
+  extracted_text?: string;
 }
 
 const SAMPLE_RESUMES: { label: string; role: string; text: string }[] = [
@@ -85,6 +86,8 @@ export default function ResumeModule({
   const [targetRole, setTargetRole] = useState(SAMPLE_RESUMES[0].role);
   const [result, setResult] = useState<ResumeResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const runAnalysis = useCallback(async (text: string, role: string) => {
     setLoading(true);
@@ -112,14 +115,22 @@ export default function ResumeModule({
     const file = e.target.files?.[0];
     if (!file) return;
     setLoading(true);
+    setUploadError(null);
     try {
       const form = new FormData();
       form.append("file", file);
       form.append("target_role", targetRole);
       const data = await apiUpload<ResumeResult>("/api/resume/upload", form);
+      if (data.extracted_text) {
+        setResumeText(data.extracted_text);
+      }
+      setUploadedFileName(file.name);
       setResult(data);
+    } catch {
+      setUploadError("Could not extract text from that file. Please upload a text-based PDF or TXT resume.");
     } finally {
       setLoading(false);
+      e.target.value = "";
     }
   };
 
@@ -193,7 +204,19 @@ export default function ResumeModule({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600">Resume Content</label>
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-semibold text-slate-600">Resume Content</label>
+              {uploadedFileName && (
+                <span className="rounded-full bg-[#CAD3FF]/50 px-2.5 py-0.5 text-[11px] font-semibold text-[#0037B0]">
+                  Loaded: {uploadedFileName}
+                </span>
+              )}
+            </div>
+            {uploadError && (
+              <p className="mt-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700">
+                {uploadError}
+              </p>
+            )}
             <textarea
               rows={12}
               value={resumeText}
