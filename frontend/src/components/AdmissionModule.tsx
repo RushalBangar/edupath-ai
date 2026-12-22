@@ -63,9 +63,11 @@ export default function AdmissionModule() {
           <GraduationCap className="h-6 w-6" />
         </div>
         <div>
-          <h2 className="font-display text-xl font-bold text-[#0F172A]">AI Admission Assistant</h2>
+          <h2 className="font-display text-xl font-bold text-[#0F172A]">
+            Higher Studies &amp; PG Readiness
+          </h2>
           <p className="text-sm text-[#434655]">
-            Evaluate program eligibility, admission probability, and prerequisite readiness.
+            Evaluate eligibility for M.Tech (GATE), MBA (CAT/CET), MS, and Departmental Honors.
           </p>
         </div>
       </div>
@@ -91,7 +93,7 @@ export default function AdmissionModule() {
 
         <div>
           <label className="block text-xs font-semibold text-slate-600">
-            CET / JEE / GATE %ile: <span className="text-[#0037B0]">{testScore}</span>
+            GATE / CAT / GRE %ile: <span className="text-[#0037B0]">{testScore}</span>
           </label>
           <input
             type="range"
@@ -141,7 +143,7 @@ export default function AdmissionModule() {
             className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0037B0] to-[#1D4ED8] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(0,55,176,0.4)] hover:from-[#002B8C] hover:to-[#1E40AF] active:scale-[0.98] disabled:opacity-50 transition cursor-pointer"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {loading ? "Evaluating..." : "Evaluate Programs"}
+            {loading ? "Evaluating..." : "Evaluate Higher Studies"}
           </button>
         </div>
 

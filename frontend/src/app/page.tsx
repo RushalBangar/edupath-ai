@@ -92,7 +92,7 @@ const NAV_ITEMS: {
   { id: "performance", label: "Performance Predictor", icon: Activity },
   {
     id: "admission",
-    label: "Admission Assistant",
+    label: "Higher Studies & PG",
     icon: GraduationCap,
     roles: ["student"],
   },

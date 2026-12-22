@@ -262,9 +262,19 @@ def ensure_datasets() -> None:
     if not programs_path.exists():
         programs = [
             {
+                "id": "be-honors-ai",
+                "name": "B.E. / B.Tech Honors in AI & Data Science",
+                "university": "In-College Departmental Honors Track",
+                "min_gpa": 7.5,
+                "min_test_score": 70,
+                "acceptance_rate": 0.55,
+                "required_skills": ["python", "statistics", "machine learning", "sql"],
+                "tuition": "In-College Track",
+            },
+            {
                 "id": "mtech-ai",
                 "name": "M.Tech in Artificial Intelligence & ML",
-                "university": "COEP / Autonomous Engineering Institute",
+                "university": "IIT / NIT / COEP via GATE",
                 "min_gpa": 7.8,
                 "min_test_score": 90,
                 "acceptance_rate": 0.24,
@@ -272,29 +282,9 @@ def ensure_datasets() -> None:
                 "tuition": "₹95,000 / yr",
             },
             {
-                "id": "be-aids",
-                "name": "B.E. / B.Tech in AI & Data Science",
-                "university": "State University Affiliated Engineering College",
-                "min_gpa": 7.0,
-                "min_test_score": 86,
-                "acceptance_rate": 0.36,
-                "required_skills": ["python", "sql", "statistics", "mathematics"],
-                "tuition": "₹1,25,000 / yr",
-            },
-            {
-                "id": "be-comp",
-                "name": "B.E. / B.Tech in Computer Engineering",
-                "university": "Premier Autonomous Engineering Campus",
-                "min_gpa": 7.5,
-                "min_test_score": 92,
-                "acceptance_rate": 0.28,
-                "required_skills": ["programming", "algorithms", "mathematics"],
-                "tuition": "₹1,40,000 / yr",
-            },
-            {
                 "id": "mtech-cloud",
                 "name": "M.Tech in Cloud & Cybersecurity Systems",
-                "university": "IIIT / National Institute Track",
+                "university": "IIIT / Autonomous Institute via GATE",
                 "min_gpa": 7.2,
                 "min_test_score": 82,
                 "acceptance_rate": 0.38,
@@ -304,12 +294,22 @@ def ensure_datasets() -> None:
             {
                 "id": "pgdm-tech",
                 "name": "MBA / PGDM in Tech & Product Management",
-                "university": "National Institute of Industrial Engineering",
+                "university": "IIM / JBIMS / Top B-School via CAT/CET",
                 "min_gpa": 7.4,
                 "min_test_score": 85,
                 "acceptance_rate": 0.29,
                 "required_skills": ["product strategy", "analytics", "communication", "leadership"],
                 "tuition": "₹4,50,000 / yr",
+            },
+            {
+                "id": "ms-cs-global",
+                "name": "M.S. in Computer Science (Global Track)",
+                "university": "International Research Universities",
+                "min_gpa": 8.0,
+                "min_test_score": 86,
+                "acceptance_rate": 0.30,
+                "required_skills": ["algorithms", "python", "research", "machine learning"],
+                "tuition": "₹18,00,000 / yr",
             },
         ]
         programs_path.write_text(json.dumps(programs, indent=2), encoding="utf-8")
@@ -695,9 +695,9 @@ class MLEngine:
                 "tier": tier,
                 "missing_prerequisites": missing_reqs,
                 "action_item": (
-                    f"Strengthen prerequisites ({', '.join(missing_reqs)}) before CAP / counseling rounds."
+                    f"Build prerequisites ({', '.join(missing_reqs)}) before GATE / CAT / Honors registration."
                     if missing_reqs
-                    else "Strong fit! Prioritize this branch in CAP / counseling preference order."
+                    else "Strong fit! You meet core eligibility for this PG / Honors track."
                 ),
             })
 

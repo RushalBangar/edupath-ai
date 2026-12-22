@@ -105,10 +105,10 @@ const MODULES: {
   },
   {
     id: "admission",
-    title: "AI Admission Assistant",
-    desc: "Evaluate university program eligibility, admission probability, and prerequisite gaps.",
+    title: "Higher Studies & PG Readiness",
+    desc: "Evaluate eligibility for M.Tech (GATE), MBA (CAT), MS, and Departmental Honors.",
     icon: GraduationCap,
-    badge: "Admissions",
+    badge: "Higher Studies",
     roles: ["student"],
   },
   {
