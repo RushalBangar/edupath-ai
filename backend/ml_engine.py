@@ -429,32 +429,76 @@ class MLEngine:
         role_info = CAREER_PROFILES.get(target_role, CAREER_PROFILES["AI / ML Engineer"])
         target_skills = role_info["skills"]
 
-        matched_skills = [s for s in target_skills if re.search(rf"\b{re.escape(s)}\b", text_lower)]
+        skill_aliases: dict[str, list[str]] = {
+            "scikit-learn": ["scikit-learn", "scikit learn", "sklearn"],
+            "machine learning": ["machine learning", "ml"],
+            "deep learning": ["deep learning", "dl", "neural network", "neural networks"],
+            "nlp": ["nlp", "natural language processing"],
+            "mlops": ["mlops", "ml ops", "model deployment", "mlflow"],
+            "next.js": ["next.js", "nextjs", "next js"],
+            "node.js": ["node.js", "nodejs", "node js"],
+            "react": ["react", "reactjs", "react.js"],
+            "postgresql": ["postgresql", "postgres", "psql"],
+            "rest api": ["rest api", "rest apis", "restful", "fastapi", "express"],
+            "tailwind": ["tailwind", "tailwindcss", "tailwind css"],
+            "ci/cd": ["ci/cd", "cicd", "github actions", "jenkins"],
+            "kubernetes": ["kubernetes", "k8s"],
+            "a/b testing": ["a/b testing", "ab testing", "split testing"],
+            "data visualization": ["data visualization", "matplotlib", "seaborn", "plotly", "power bi"],
+            "financial modeling": ["financial modeling", "valuation", "dcf"],
+            "user research": ["user research", "usability testing", "user interviews"],
+        }
+
+        def _has_term(term: str) -> bool:
+            candidates = skill_aliases.get(term, [term])
+            for cand in candidates:
+                pattern = rf"(?<![a-z0-9]){re.escape(cand)}(?![a-z0-9])"
+                if re.search(pattern, text_lower):
+                    return True
+            return False
+
+        matched_skills = [s for s in target_skills if _has_term(s)]
         missing_skills = [s for s in target_skills if s not in matched_skills]
 
-        # TF-IDF similarity between resume and ideal role profile
+        # Focused TF-IDF semantic similarity on matched domain terms + role profile
         ideal_doc = " ".join(target_skills + role_info["interests"])
-        tfidf = TfidfVectorizer()
-        mat = tfidf.fit_transform([resume_text, ideal_doc])
-        semantic_sim = float(cosine_similarity(mat[0:1], mat[1:2])[0][0])
+        resume_domain_tokens = " ".join(matched_skills + [w for w in words if len(w) > 2])
+        tfidf = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
+        mat = tfidf.fit_transform([resume_domain_tokens, ideal_doc])
+        raw_sim = float(cosine_similarity(mat[0:1], mat[1:2])[0][0])
 
-        # Structural & impact checks
+        skill_ratio = len(matched_skills) / max(len(target_skills), 1)
+        semantic_match_pct = round(min(100.0, (0.65 * skill_ratio + 0.35 * min(1.0, raw_sim * 1.8)) * 100), 1)
+
+        # Structural & impact checks (Indian & global resume conventions)
         sections_found = {
-            "Summary / Objective": any(k in text_lower for k in ["summary", "objective", "profile"]),
-            "Education": any(k in text_lower for k in ["education", "university", "b.tech", "b.s.", "m.s.", "degree"]),
-            "Experience / Internships": any(k in text_lower for k in ["experience", "intern", "engineer", "developer", "work"]),
+            "Summary / Objective": any(k in text_lower for k in ["summary", "objective", "profile", "about"]),
+            "Education": any(k in text_lower for k in ["education", "university", "college", "institute", "b.tech", "b.e", "b.s.", "m.tech", "m.s.", "cgpa", "sgpa", "gpa", "degree"]),
+            "Experience / Internships": any(k in text_lower for k in ["experience", "intern", "internship", "engineer", "developer", "work"]),
             "Projects": "project" in text_lower,
-            "Skills": "skill" in text_lower,
+            "Skills": any(k in text_lower for k in ["skill", "technologies", "tech stack", "tools"]),
         }
         section_score = sum(sections_found.values()) / len(sections_found)
 
-        quantified_metrics = len(re.findall(r"\b\d+(?:\.\d+)?%|\$\d+|\b\d+\+?\s*(?:users|students|requests|ms|x)\b", text_lower))
+        metric_matches = re.findall(
+            r"(?:₹|\$)\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:lpa|k|m|cr|lakh))?|\b\d+(?:\.\d+)?%|\b\d[\d,]*(?:\.\d+)?\s?(?:x|ms|s|sec|hrs|hours)\b|\b\d[\d,]*(?:\.\d+)?\+\s*(?:users|requests|students|clients|customers|records|projects)?",
+            text_lower,
+        )
+        quantified_metrics = len(metric_matches)
         action_verbs_used = sorted({w for w in words if w in ACTION_VERBS})
 
-        skill_score = len(matched_skills) / max(len(target_skills), 1)
-        impact_score = min(1.0, (quantified_metrics * 0.15) + (len(action_verbs_used) * 0.08))
+        impact_score = min(1.0, (quantified_metrics / 3.0) * 0.6 + (len(action_verbs_used) / 4.0) * 0.4)
         ats_score = round(
-            min(98.0, (0.40 * skill_score + 0.25 * section_score + 0.20 * impact_score + 0.15 * min(1.0, semantic_sim * 2.5)) * 100),
+            min(
+                100.0,
+                (
+                    0.45 * skill_ratio
+                    + 0.25 * section_score
+                    + 0.20 * impact_score
+                    + 0.10 * (semantic_match_pct / 100.0)
+                )
+                * 100,
+            ),
             1,
         )
 
@@ -462,26 +506,26 @@ class MLEngine:
         if missing_skills:
             suggestions.append(f"Add missing high-impact keywords for {target_role}: {', '.join(missing_skills[:5])}.")
         if quantified_metrics < 2:
-            suggestions.append("Quantify achievements with numbers (e.g., 'Improved accuracy by 14%' or 'Reduced latency by 35%').")
+            suggestions.append("Quantify achievements with numbers (e.g., 'Improved accuracy by 14%' or 'Served 12,000+ requests').")
         if len(action_verbs_used) < 4:
             suggestions.append("Start bullet points with strong action verbs such as Architected, Engineered, Optimized, or Delivered.")
         for sec, present in sections_found.items():
             if not present:
                 suggestions.append(f"Include a dedicated '{sec}' section for cleaner ATS parsing.")
-        if word_count < 150:
-            suggestions.append("Expand project descriptions with architecture, tools, and measurable outcomes (aim for 300–600 words).")
+        if word_count < 120:
+            suggestions.append("Expand project descriptions with architecture, tools, and measurable outcomes (aim for 250–600 words).")
 
         return {
             "target_role": target_role,
             "ats_score": ats_score,
             "word_count": word_count,
-            "semantic_match_pct": round(min(99.0, semantic_sim * 220), 1),
+            "semantic_match_pct": semantic_match_pct,
             "matched_skills": matched_skills,
             "missing_skills": missing_skills,
             "sections_found": sections_found,
             "quantified_metrics_count": quantified_metrics,
             "action_verbs_used": action_verbs_used[:10],
-            "suggestions": suggestions or ["Excellent resume alignment! Ready for technical recruiter and ATS screening."],
+            "suggestions": suggestions or ["100% ATS & role alignment! Ready for technical recruiter and campus placement screening."],
         }
 
     def generate_learning_path(

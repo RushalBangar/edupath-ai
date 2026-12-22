@@ -22,39 +22,43 @@ const SAMPLE_RESUMES: { label: string; role: string; text: string }[] = [
     label: "Strong ML Intern",
     role: "AI / ML Engineer",
     text: `SUMMARY
-Computer Science senior passionate about Machine Learning and backend systems.
+Final-year B.E. AI & Data Science student specializing in Machine Learning, Deep Learning, NLP, and MLOps pipelines.
 
 EDUCATION
-B.Tech in Computer Science, 2026 | GPA: 3.75/4.0
+B.E. in Artificial Intelligence & Data Science, 2026 | CGPA: 8.95/10.0
 
 EXPERIENCE
 AI Engineering Intern - TechNova Labs
-- Engineered a Python and PyTorch NLP pipeline that improved classification accuracy by 14% and reduced inference latency by 35%.
-- Built REST APIs with FastAPI and Docker serving 12,000+ student requests daily.
+- Engineered a Python, PyTorch, and Transformers NLP pipeline that improved classification accuracy by 14% and reduced inference latency by 35%.
+- Built and deployed FastAPI microservices with Docker and MLOps monitoring serving 12,000+ student requests daily.
 
 PROJECTS
-Smart Campus Assistant
-- Implemented semantic search using scikit-learn, SQL, and Git version control.
+Smart Campus Placement & Risk Engine
+- Architected predictive models using TensorFlow, scikit-learn, SQL, and Git version control.
 
 SKILLS
-Python, PyTorch, scikit-learn, Machine Learning, SQL, Docker, Git, FastAPI`,
+Python, PyTorch, TensorFlow, scikit-learn, Machine Learning, Deep Learning, NLP, Transformers, Docker, MLOps, SQL, Git`,
   },
   {
     label: "Full-Stack Dev",
     role: "Full-Stack Developer",
     text: `SUMMARY
-Full-Stack Software Engineer experienced in React, Next.js, TypeScript, and Node.js.
+Full-Stack Engineering student experienced in React, Next.js, TypeScript, Node.js, Python, and FastAPI.
 
 EDUCATION
-B.S. in Software Engineering | GPA: 3.55/4.0
+B.E. in Computer Engineering, 2026 | CGPA: 8.55/10.0
 
 EXPERIENCE
 Web Developer Intern - CloudCart
-- Architected Next.js and Tailwind dashboards reducing page load time by 42% for 8,500+ users.
-- Developed PostgreSQL and REST API microservices with Docker and Git CI/CD.
+- Architected Next.js, React, and Tailwind dashboards reducing page load time by 42% for 8,500+ users.
+- Developed PostgreSQL, Node.js, and FastAPI REST API microservices with Docker and Git.
+
+PROJECTS
+Campus Placement Portal
+- Built role-based dashboards in TypeScript, JavaScript, and Python.
 
 SKILLS
-TypeScript, JavaScript, React, Next.js, Node.js, PostgreSQL, REST API, Docker, Tailwind, Git`,
+TypeScript, JavaScript, React, Next.js, Node.js, Python, FastAPI, PostgreSQL, REST API, Docker, Tailwind, Git`,
   },
   {
     label: "Needs Improvement",
@@ -63,7 +67,7 @@ TypeScript, JavaScript, React, Next.js, Node.js, PostgreSQL, REST API, Docker, T
 Looking for a job in data science.
 
 EDUCATION
-College graduate 2026.
+Engineering student 2026.
 
 PROJECTS
 Did a project on house prices using python and excel.`,
@@ -212,8 +216,8 @@ export default function ResumeModule({
           {result ? (
             <>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="glass-card flex items-center gap-3 rounded-2xl p-3.5 min-w-0">
-                  <svg className="h-14 w-14 -rotate-90 shrink-0" viewBox="0 0 88 88">
+                <div className="glass-card flex items-center gap-2.5 rounded-2xl p-3.5">
+                  <svg className="h-12 w-12 -rotate-90 shrink-0" viewBox="0 0 88 88">
                     <circle
                       cx="44"
                       cy="44"
@@ -227,7 +231,7 @@ export default function ResumeModule({
                       cy="44"
                       r={radius}
                       fill="none"
-                      stroke={score >= 75 ? "#10b981" : score >= 50 ? "#4f46e5" : "#f59e0b"}
+                      stroke={score >= 75 ? "#006A61" : score >= 50 ? "#0037B0" : "#B45309"}
                       strokeWidth="8"
                       strokeDasharray={circumference}
                       strokeDashoffset={strokeDashoffset}
@@ -235,26 +239,28 @@ export default function ResumeModule({
                       className="transition-all duration-700 ease-out"
                     />
                   </svg>
-                  <div className="min-w-0">
-                    <span className="text-[11px] font-medium text-slate-500">ATS Score</span>
-                    <p className="text-2xl font-bold text-slate-900 truncate">{result.ats_score}%</p>
+                  <div>
+                    <span className="text-[11px] font-medium text-[#434655]">ATS Score</span>
+                    <p className="font-display text-xl sm:text-2xl font-bold whitespace-nowrap text-[#0F172A]">
+                      {result.ats_score}%
+                    </p>
                   </div>
                 </div>
                 <div className="glass-card rounded-2xl p-4">
                   <span className="text-xs text-[#434655]">Semantic Match</span>
-                  <p className="font-display mt-1 text-3xl font-bold text-[#0F172A]">
+                  <p className="font-display mt-1 text-2xl sm:text-3xl font-bold whitespace-nowrap text-[#0F172A]">
                     {result.semantic_match_pct}%
                   </p>
                 </div>
                 <div className="glass-card rounded-2xl p-4">
                   <span className="text-xs text-[#434655]">Metrics Found</span>
-                  <p className="font-display mt-1 text-3xl font-bold text-[#006A61]">
+                  <p className="font-display mt-1 text-2xl sm:text-3xl font-bold text-[#006A61]">
                     {result.quantified_metrics_count}
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+              <div className="glass-card rounded-2xl p-5 space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-semibold text-slate-800">Keyword Coverage</h3>
                   {onSendToLearningPath && result.missing_skills.length > 0 && (
@@ -295,7 +301,7 @@ export default function ResumeModule({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="glass-card rounded-2xl p-5">
                 <h3 className="text-sm font-semibold text-slate-800">Section Completeness</h3>
                 <div className="mt-2.5 grid grid-cols-2 gap-2 text-xs">
                   {Object.entries(result.sections_found).map(([sec, ok]) => (
@@ -311,7 +317,7 @@ export default function ResumeModule({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="glass-card rounded-2xl p-5">
                 <h3 className="text-sm font-semibold text-slate-800">Actionable Improvements</h3>
                 <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs text-slate-600">
                   {result.suggestions.map((s, idx) => (
