@@ -450,6 +450,22 @@ class MLEngine:
         }
 
         def _has_term(term: str) -> bool:
+            if term == "r":
+                # Avoid false positives from initials (e.g., "R. Sharma") or PDF line wraps:
+                # match explicit R language phrases or standalone uppercase "R" in skill lists.
+                if re.search(
+                    r"\b(?:r\s+programming|r\s+language|rstudio|r\s+studio|tidyverse|ggplot2)\b",
+                    text_lower,
+                ):
+                    return True
+                return bool(
+                    re.search(
+                        r"(?:^|[,;/|\n•]\s*)R(?:\s*(?:[,;/|\n•]|$))",
+                        resume_text,
+                        flags=re.MULTILINE,
+                    )
+                )
+
             candidates = skill_aliases.get(term, [term])
             for cand in candidates:
                 pattern = rf"(?<![a-z0-9]){re.escape(cand)}(?![a-z0-9])"
