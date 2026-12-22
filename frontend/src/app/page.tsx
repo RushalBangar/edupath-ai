@@ -15,7 +15,6 @@ import {
   PanelLeftOpen,
   ShieldCheck,
   Sparkles,
-  UserCog,
   Users,
 } from "lucide-react";
 import { apiGet, getAuthToken, setAuthToken } from "@/lib/api";
@@ -332,26 +331,22 @@ export default function HomePage() {
               type="button"
               onClick={() => setProfileOpen(true)}
               title="Edit profile"
-              className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white shadow-xs transition hover:scale-105 active:scale-95 cursor-pointer ${
-                user.role === "staff"
-                  ? "bg-gradient-to-br from-[#0037B0] to-[#1D4ED8]"
-                  : "bg-gradient-to-br from-[#005750] to-[#006F66]"
-              }`}
+              className="inline-flex items-center gap-2 rounded-full border border-[#C4C5D7]/60 bg-white/80 py-1 pl-1 pr-3 text-xs font-semibold text-[#1E293B] shadow-xs transition hover:bg-white hover:text-[#0F172A] active:scale-[0.98] cursor-pointer"
             >
-              {user.name
-                .split(" ")
-                .map((w) => w[0])
-                .join("")
-                .slice(0, 2)
-                .toUpperCase()}
-            </button>
-            <button
-              type="button"
-              onClick={() => setProfileOpen(true)}
-              title="Edit profile"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#C4C5D7]/60 bg-white/80 px-3 py-1.5 text-xs font-semibold text-[#1E293B] transition hover:bg-white hover:text-[#0F172A] active:scale-[0.98] cursor-pointer"
-            >
-              <UserCog className="h-3.5 w-3.5 text-[#0037B0]" />
+              <span
+                className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold text-white shadow-xs ${
+                  user.role === "staff"
+                    ? "bg-gradient-to-br from-[#0037B0] to-[#1D4ED8]"
+                    : "bg-gradient-to-br from-[#005750] to-[#006F66]"
+                }`}
+              >
+                {user.name
+                  .split(" ")
+                  .map((w) => w[0])
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase()}
+              </span>
               <span className="hidden sm:inline">Profile</span>
             </button>
             <button
