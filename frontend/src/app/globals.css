@@ -71,6 +71,19 @@ body {
   animation: floatReverse 18s ease-in-out infinite;
 }
 
+@keyframes shimmerSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.animate-shimmer-bar {
+  animation: shimmerSlide 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 /* Consistent, modern range slider styling matching royal-blue theme */
 input[type="range"] {
   -webkit-appearance: none;

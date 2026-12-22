@@ -10,7 +10,6 @@ import {
   FileWarning,
   GraduationCap,
   LayoutDashboard,
-  Loader2,
   LogOut,
   MessageSquareCode,
   PanelLeftClose,
@@ -194,22 +193,60 @@ export default function HomePage() {
 
   if (authChecking) {
     return (
-      <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F7FAFE]">
+      <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F7FAFE] p-4">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(circle at 20% 20%, rgba(202, 211, 255, 0.7) 0%, transparent 45%), radial-gradient(circle at 80% 80%, rgba(134, 242, 228, 0.6) 0%, transparent 45%)",
+              "radial-gradient(circle at 18% 22%, rgba(202, 211, 255, 0.8) 0%, transparent 45%), radial-gradient(circle at 82% 78%, rgba(134, 242, 228, 0.72) 0%, transparent 45%), linear-gradient(135deg, #F7FAFE 0%, #EAF1FC 55%, #E4F5F2 100%)",
           }}
         />
-        <div className="relative z-10 flex flex-col items-center gap-3 text-[#434655]">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0037B0] to-[#006A61] text-white shadow-[0_8px_20px_-4px_rgba(0,55,176,0.35)]">
-            <Sparkles className="h-6 w-6" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{
+            backgroundImage: "radial-gradient(#0037B0 0.85px, transparent 0.85px)",
+            backgroundSize: "26px 26px",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="animate-float-slow pointer-events-none absolute top-1/4 left-1/4 h-72 w-72 rounded-full bg-[#0037B0]/15 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="animate-float-reverse pointer-events-none absolute bottom-1/4 right-1/4 h-72 w-72 rounded-full bg-[#0D9488]/20 blur-3xl"
+        />
+
+        <div className="glass-card animate-fade-slide-up relative z-10 flex w-full max-w-xs flex-col items-center rounded-3xl px-8 py-8 text-center">
+          {/* Orbital Halo + Brand Mark */}
+          <div className="relative flex h-20 w-20 items-center justify-center">
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 rounded-full border-2 border-transparent border-t-[#0037B0] border-r-[#006A61]/70 animate-spin"
+              style={{ animationDuration: "1.15s" }}
+            />
+            <span
+              aria-hidden="true"
+              className="absolute inset-1.5 rounded-full border-2 border-transparent border-b-[#1D4ED8]/45 border-l-[#0D9488]/50 animate-spin"
+              style={{ animationDirection: "reverse", animationDuration: "1.8s" }}
+            />
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0037B0] to-[#006A61] text-white shadow-[0_10px_24px_-4px_rgba(0,55,176,0.4)]">
+              <Sparkles className="h-6 w-6 animate-pulse" />
+            </div>
           </div>
-          <div className="flex items-center gap-2 text-sm font-medium text-[#1E293B]">
-            <Loader2 className="h-4 w-4 animate-spin text-[#0037B0]" />
-            <span>Loading EduPathAI Portal...</span>
+
+          <h2 className="font-display mt-5 text-lg font-bold tracking-tight text-[#0F172A]">
+            EduPathAI
+          </h2>
+          <p className="mt-1 text-xs font-medium text-[#434655]">
+            Verifying your campus session...
+          </p>
+
+          {/* Smooth Shimmer Progress Bar */}
+          <div className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-[#E0E1F4]/80">
+            <div className="animate-shimmer-bar h-full w-2/5 rounded-full bg-gradient-to-r from-[#0037B0] via-[#1D4ED8] to-[#006A61]" />
           </div>
         </div>
       </div>
