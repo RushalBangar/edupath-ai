@@ -3,6 +3,7 @@
 import React from "react";
 import {
   Activity,
+  AlertTriangle,
   ArrowRight,
   Award,
   BookOpen,
@@ -111,6 +112,13 @@ const MODULES: {
   },
 ];
 
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
 export default function OverviewModule({
   metrics,
   students,
@@ -124,6 +132,7 @@ export default function OverviewModule({
   const lowCount = students.filter((s) => s.risk === "Low").length;
   const medCount = students.filter((s) => s.risk === "Medium").length;
   const highCount = students.filter((s) => s.risk === "High").length;
+  const defaulterCount = students.filter((s) => s.attendance < 75).length;
   const avgGpa = studentCount
     ? (students.reduce((acc, s) => acc + s.gpa, 0) / studentCount).toFixed(2)
     : "—";
@@ -137,39 +146,105 @@ export default function OverviewModule({
 
   return (
     <div className="space-y-6">
-      {/* Personalized Welcome Hero */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0037B0] via-[#1D4ED8] to-[#006A61] p-6 md:p-7 text-white shadow-[0_24px_48px_-14px_rgba(0,55,176,0.32)]">
+      {/* Option A: Tinted Frosted-Glass Hero Banner with Time-Aware Greeting & Live Chips */}
+      <div
+        className={`glass-card relative overflow-hidden rounded-2xl p-5 md:p-6 border-l-4 ${
+          isStaff ? "border-l-[#0037B0]" : "border-l-[#006A61]"
+        }`}
+      >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent"
+          className={`pointer-events-none absolute inset-0 ${
+            isStaff
+              ? "bg-gradient-to-r from-[#0037B0]/[0.06] via-transparent to-[#006A61]/[0.06]"
+              : "bg-gradient-to-r from-[#006A61]/[0.07] via-transparent to-[#0037B0]/[0.05]"
+          }`}
         />
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-sm px-3 py-1 text-xs font-semibold tracking-wide">
-              <Sparkles className="h-3.5 w-3.5" /> Welcome back, {user.name}
+        <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="space-y-2.5">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border ${
+                isStaff
+                  ? "bg-[#CAD3FF]/45 text-[#0037B0] border-[#0037B0]/20"
+                  : "bg-[#86F2E4]/55 text-[#005750] border-[#006A61]/20"
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              {getGreeting()}, {user.name}
             </span>
-            <h2 className="font-display mt-2.5 text-2xl font-bold tracking-tight md:text-3xl">
-              {isStaff ? "EduPathAI Advising Suite" : "Your Academic & Career Hub"}
-            </h2>
-            <p className="mt-1 max-w-2xl text-sm text-white/90">
-              {isStaff
-                ? "Monitor student cohort standing, identify early academic risk, and guide career readiness."
-                : user.subtitle
-                ? `${user.subtitle} — Explore your academic readiness, resume feedback, and career roadmap.`
-                : "Explore your academic readiness, resume feedback, and personalized career roadmap."}
-            </p>
+
+            <div>
+              <h2 className="font-display text-2xl font-bold tracking-tight text-[#0F172A] md:text-[28px]">
+                {isStaff ? "Department Advising Overview" : "Your Engineering & T&P Hub"}
+              </h2>
+              <p className="mt-1 max-w-2xl text-sm text-[#334155]">
+                {isStaff
+                  ? "Monitor student cohort standing, identify 75% attendance defaulters early, and guide academic outcomes."
+                  : "Track your semester readiness, review your resume for campus placements, and build your skill roadmap."}
+              </p>
+            </div>
+
+            {/* Live Action Chips */}
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              {isStaff ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("students")}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border transition cursor-pointer ${
+                      defaulterCount > 0
+                        ? "bg-rose-50/90 text-rose-700 border-rose-200 hover:bg-rose-100"
+                        : "bg-emerald-50/90 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                    }`}
+                  >
+                    <AlertTriangle className="h-3.5 w-3.5" />
+                    {defaulterCount} Defaulter{defaulterCount === 1 ? "" : "s"} (&lt;75% Att)
+                  </button>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 border border-[#C4C5D7]/60 px-3 py-1 text-xs font-medium text-[#1E293B]">
+                    <Users className="h-3.5 w-3.5 text-[#0037B0]" />
+                    {studentCount} Students · Avg CGPA {avgGpa}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 border border-[#C4C5D7]/60 px-3 py-1 text-xs font-medium text-[#1E293B]">
+                    <GraduationCap className="h-3.5 w-3.5 text-[#006A61]" />
+                    {user.subtitle || "B.E. / B.Tech Engineering"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("resume")}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#86F2E4]/50 border border-[#006A61]/25 px-3 py-1 text-xs font-semibold text-[#005750] hover:bg-[#86F2E4]/75 transition cursor-pointer"
+                  >
+                    <FileSearch className="h-3.5 w-3.5" />
+                    Next Step: T&amp;P Resume Check
+                  </button>
+                </>
+              )}
+            </div>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-3">
+
+          <div className="flex shrink-0 flex-wrap gap-2.5">
             <button
               onClick={() => onNavigate(isStaff ? "students" : "performance")}
-              className="rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#0037B0] shadow-sm hover:bg-[#F1F4F8] active:scale-[0.98] transition cursor-pointer"
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-md active:scale-[0.98] transition cursor-pointer ${
+                isStaff
+                  ? "bg-gradient-to-r from-[#0037B0] to-[#1D4ED8] hover:from-[#002B8C] hover:to-[#1E40AF] shadow-[0_10px_22px_-6px_rgba(0,55,176,0.4)]"
+                  : "bg-gradient-to-r from-[#005750] to-[#006F66] hover:from-[#00453F] hover:to-[#005A52] shadow-[0_10px_22px_-6px_rgba(0,87,80,0.4)]"
+              }`}
             >
+              {isStaff ? <Users className="h-4 w-4" /> : <Activity className="h-4 w-4" />}
               {isStaff ? "Manage Cohort" : "Check Readiness"}
             </button>
             <button
               onClick={() => onNavigate(isStaff ? "performance" : "resume")}
-              className="rounded-xl bg-white/15 backdrop-blur-sm border border-white/30 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/25 active:scale-[0.98] transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#C4C5D7]/80 bg-white/85 px-4 py-2.5 text-sm font-semibold text-[#0F172A] shadow-xs hover:bg-white active:scale-[0.98] transition cursor-pointer"
             >
+              {isStaff ? (
+                <Activity className="h-4 w-4 text-[#0037B0]" />
+              ) : (
+                <FileSearch className="h-4 w-4 text-[#006A61]" />
+              )}
               {isStaff ? "Predict Student Risk" : "Review My Resume"}
             </button>
           </div>
