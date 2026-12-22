@@ -222,22 +222,40 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-screen flex flex-col lg:flex-row bg-[#F7FAFE] text-[#181C1F] selection:bg-[#86F2E4] selection:text-[#006F66]">
-      {/* Atmospheric Glassmorphic Light-Field Backdrop */}
+      {/* Atmospheric Glassmorphic Light-Field Backdrop (matched to LoginPage) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0"
+        className="pointer-events-none fixed inset-0 z-0 transition-all duration-700"
         style={{
           background:
-            "radial-gradient(circle at 8% 12%, rgba(202, 211, 255, 0.55) 0%, transparent 40%), radial-gradient(circle at 92% 14%, rgba(134, 242, 228, 0.45) 0%, transparent 40%), radial-gradient(circle at 50% 95%, rgba(0, 55, 176, 0.08) 0%, transparent 48%), linear-gradient(135deg, #F7FAFE 0%, #EEF3FB 55%, #EAF6F4 100%)",
+            user.role === "staff"
+              ? "radial-gradient(circle at 14% 20%, rgba(183, 196, 255, 0.9) 0%, transparent 46%), radial-gradient(circle at 86% 18%, rgba(202, 211, 255, 0.78) 0%, transparent 44%), radial-gradient(circle at 52% 90%, rgba(0, 55, 176, 0.24) 0%, transparent 52%), radial-gradient(circle at 82% 82%, rgba(134, 242, 228, 0.42) 0%, transparent 42%), linear-gradient(135deg, #F7FAFE 0%, #E7EEFC 55%, #EEF3FB 100%)"
+              : "radial-gradient(circle at 12% 18%, rgba(202, 211, 255, 0.85) 0%, transparent 44%), radial-gradient(circle at 86% 16%, rgba(134, 242, 228, 0.82) 0%, transparent 44%), radial-gradient(circle at 52% 88%, rgba(0, 106, 97, 0.22) 0%, transparent 50%), radial-gradient(circle at 18% 82%, rgba(13, 148, 136, 0.22) 0%, transparent 44%), linear-gradient(135deg, #F7FAFE 0%, #EAF2FC 50%, #E2F5F2 100%)",
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 opacity-[0.045]"
+        className="pointer-events-none fixed inset-0 z-0 opacity-[0.06]"
         style={{
           backgroundImage: "radial-gradient(#0037B0 0.85px, transparent 0.85px)",
           backgroundSize: "26px 26px",
         }}
+      />
+      <div
+        aria-hidden="true"
+        className={`animate-float-slow pointer-events-none fixed -top-24 left-[12%] z-0 h-96 w-96 rounded-full blur-3xl transition-colors duration-700 ${
+          user.role === "staff" ? "bg-[#0037B0]/22" : "bg-[#1D4ED8]/18"
+        }`}
+      />
+      <div
+        aria-hidden="true"
+        className={`animate-float-reverse pointer-events-none fixed -bottom-24 right-[12%] z-0 h-[26rem] w-[26rem] rounded-full blur-3xl transition-colors duration-700 ${
+          user.role === "staff" ? "bg-[#2151DA]/20" : "bg-[#0D9488]/25"
+        }`}
+      />
+      <div
+        aria-hidden="true"
+        className="animate-float-slow pointer-events-none fixed top-1/2 left-1/2 z-0 -translate-x-1/2 -translate-y-1/2 h-80 w-80 rounded-full bg-[#86F2E4]/35 blur-3xl"
       />
 
       {/* Frosted Glass Sidebar */}
