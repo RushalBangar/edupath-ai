@@ -32,8 +32,12 @@ CAREER_PROFILES: dict[str, dict[str, Any]] = {
             "deep learning", "nlp", "transformers", "docker", "mlops", "sql", "git",
         ],
         "interests": ["artificial intelligence", "research", "models", "automation", "neural networks"],
-        "avg_salary": "₹10 – ₹22 LPA",
+        "fresher_salary": "₹6 – ₹15 LPA",
+        "avg_salary": "₹14 – ₹30 LPA (3–5 yr)",
         "demand_growth": "+36% (5-yr)",
+        "min_cgpa": 7.5,
+        "top_recruiters": ["NVIDIA", "Microsoft", "Flipkart", "TCS Research", "Jio"],
+        "aptitude_weights": (0.40, 0.45, 0.15),
         "description": "Designs, trains, and deploys production machine learning and LLM systems.",
     },
     "Full-Stack Developer": {
@@ -42,8 +46,12 @@ CAREER_PROFILES: dict[str, dict[str, Any]] = {
             "fastapi", "postgresql", "rest api", "docker", "tailwind", "git",
         ],
         "interests": ["web development", "product building", "ui", "apis", "software engineering"],
-        "avg_salary": "₹7 – ₹16 LPA",
+        "fresher_salary": "₹5 – ₹12 LPA",
+        "avg_salary": "₹12 – ₹24 LPA (3–5 yr)",
         "demand_growth": "+25% (5-yr)",
+        "min_cgpa": 6.5,
+        "top_recruiters": ["Razorpay", "Swiggy", "Zoho", "TCS Digital", "Infosys SP"],
+        "aptitude_weights": (0.20, 0.55, 0.25),
         "description": "Builds end-to-end scalable web applications across frontend, backend, and databases.",
     },
     "Data Scientist": {
@@ -52,8 +60,12 @@ CAREER_PROFILES: dict[str, dict[str, Any]] = {
             "data visualization", "tableau", "a/b testing", "feature engineering",
         ],
         "interests": ["analytics", "statistics", "storytelling", "business insights", "experimentation"],
-        "avg_salary": "₹8 – ₹18 LPA",
+        "fresher_salary": "₹5.5 – ₹13 LPA",
+        "avg_salary": "₹13 – ₹26 LPA (3–5 yr)",
         "demand_growth": "+31% (5-yr)",
+        "min_cgpa": 7.0,
+        "top_recruiters": ["Fractal", "Mu Sigma", "Amazon", "Walmart Global Tech", "Deloitte"],
+        "aptitude_weights": (0.45, 0.30, 0.25),
         "description": "Extracts actionable insights and predictive models from complex organizational data.",
     },
     "Cloud & DevOps Engineer": {
@@ -62,8 +74,12 @@ CAREER_PROFILES: dict[str, dict[str, Any]] = {
             "linux", "bash", "python", "prometheus", "networking", "security",
         ],
         "interests": ["infrastructure", "cloud", "reliability", "automation", "scalability"],
-        "avg_salary": "₹9 – ₹19 LPA",
+        "fresher_salary": "₹5 – ₹11 LPA",
+        "avg_salary": "₹12 – ₹25 LPA (3–5 yr)",
         "demand_growth": "+28% (5-yr)",
+        "min_cgpa": 6.5,
+        "top_recruiters": ["AWS India", "Red Hat", "Accenture", "Wipro", "PhonePe"],
+        "aptitude_weights": (0.25, 0.50, 0.25),
         "description": "Architects resilient cloud infrastructure, CI/CD pipelines, and observability systems.",
     },
     "Cybersecurity Analyst": {
@@ -72,8 +88,12 @@ CAREER_PROFILES: dict[str, dict[str, Any]] = {
             "cryptography", "cloud security", "incident response", "owasp", "firewalls",
         ],
         "interests": ["security", "ethical hacking", "defense", "risk", "forensics"],
-        "avg_salary": "₹7 – ₹15 LPA",
+        "fresher_salary": "₹4.5 – ₹10 LPA",
+        "avg_salary": "₹11 – ₹22 LPA (3–5 yr)",
         "demand_growth": "+32% (5-yr)",
+        "min_cgpa": 6.5,
+        "top_recruiters": ["CrowdStrike", "Palo Alto Networks", "KPMG", "EY", "Quick Heal"],
+        "aptitude_weights": (0.30, 0.45, 0.25),
         "description": "Protects applications, networks, and cloud workloads from emerging cyber threats.",
     },
     "Product Manager (Tech)": {
@@ -82,8 +102,12 @@ CAREER_PROFILES: dict[str, dict[str, Any]] = {
             "agile", "jira", "analytics", "wireframing", "stakeholder management",
         ],
         "interests": ["leadership", "strategy", "users", "business", "innovation"],
-        "avg_salary": "₹10 – ₹20 LPA",
+        "fresher_salary": "₹6 – ₹14 LPA",
+        "avg_salary": "₹15 – ₹32 LPA (3–5 yr)",
         "demand_growth": "+19% (5-yr)",
+        "min_cgpa": 7.0,
+        "top_recruiters": ["CRED", "Meesho", "Paytm", "Zomato", "Atlassian"],
+        "aptitude_weights": (0.25, 0.25, 0.50),
         "description": "Defines product vision, prioritizes roadmaps, and aligns engineering with user value.",
     },
     "UI / UX Engineer": {
@@ -92,8 +116,12 @@ CAREER_PROFILES: dict[str, dict[str, Any]] = {
             "design systems", "prototyping", "user testing", "html",
         ],
         "interests": ["design", "user experience", "frontend", "visuals", "accessibility"],
-        "avg_salary": "₹6.5 – ₹14 LPA",
+        "fresher_salary": "₹4.5 – ₹10 LPA",
+        "avg_salary": "₹10 – ₹20 LPA (3–5 yr)",
         "demand_growth": "+21% (5-yr)",
+        "min_cgpa": 6.0,
+        "top_recruiters": ["Freshworks", "Zoho", "Postman", "BrowserStack", "Adobe"],
+        "aptitude_weights": (0.15, 0.40, 0.45),
         "description": "Bridges human-centered design and frontend engineering for intuitive interfaces.",
     },
     "Quantitative / FinTech Analyst": {
@@ -102,8 +130,12 @@ CAREER_PROFILES: dict[str, dict[str, Any]] = {
             "time series", "pandas", "risk analysis", "econometrics", "machine learning",
         ],
         "interests": ["finance", "markets", "quantitative", "risk", "economics"],
-        "avg_salary": "₹9 – ₹18 LPA",
+        "fresher_salary": "₹7 – ₹16 LPA",
+        "avg_salary": "₹16 – ₹35 LPA (3–5 yr)",
         "demand_growth": "+22% (5-yr)",
+        "min_cgpa": 7.5,
+        "top_recruiters": ["Goldman Sachs", "J.P. Morgan", "DE Shaw", "Barclays", "Morgan Stanley"],
+        "aptitude_weights": (0.50, 0.30, 0.20),
         "description": "Applies statistical modeling and software engineering to financial data and risk.",
     },
 }
@@ -395,9 +427,28 @@ class MLEngine:
 
         probs = self.career_cls.predict_proba(X_in)[0]
         classes = list(self.career_cls.classes_)
-        user_skills_lower = {s.strip().lower() for s in skills if s.strip()}
+        alias_to_canonical = {
+            "sklearn": "scikit-learn",
+            "scikit learn": "scikit-learn",
+            "ml": "machine learning",
+            "dl": "deep learning",
+            "reactjs": "react",
+            "nextjs": "next.js",
+            "nodejs": "node.js",
+            "postgres": "postgresql",
+            "k8s": "kubernetes",
+            "tailwindcss": "tailwind",
+            "cicd": "ci/cd",
+            "rest apis": "rest api",
+            "restful": "rest api",
+        }
+        user_skills_lower = {
+            alias_to_canonical.get(s.strip().lower(), s.strip().lower())
+            for s in skills
+            if s.strip()
+        }
 
-        # Blend RF probability with direct skill overlap cosine similarity
+        # Blend RF probability, direct skill overlap, and aptitude + CGPA alignment
         results = []
         for idx, track in enumerate(classes):
             prof = CAREER_PROFILES[track]
@@ -405,7 +456,37 @@ class MLEngine:
             matched = sorted(user_skills_lower & req_skills)
             missing = sorted(req_skills - user_skills_lower)
             overlap_ratio = len(matched) / max(len(req_skills), 1)
-            fit_score = round(min(98.0, (0.62 * probs[idx] + 0.38 * overlap_ratio) * 100 + 18), 1)
+
+            w_math, w_code, w_comm = prof["aptitude_weights"]
+            aptitude_score = (
+                w_math * math_score + w_code * coding_score + w_comm * communication_score
+            ) / 100.0
+            cgpa_eligible = gpa >= prof["min_cgpa"]
+            cgpa_factor = min(1.0, gpa / max(prof["min_cgpa"], 1.0))
+
+            fit_score = round(
+                min(
+                    99.0,
+                    (
+                        0.45 * float(probs[idx])
+                        + 0.35 * overlap_ratio
+                        + 0.15 * aptitude_score
+                        + 0.05 * cgpa_factor
+                    )
+                    * 100,
+                ),
+                1,
+            )
+
+            reasons = [
+                f"{len(matched)}/{len(req_skills)} core skills matched",
+                f"Aptitude index {round(aptitude_score * 100)}%",
+                (
+                    f"Meets {prof['min_cgpa']}+ CGPA cutoff"
+                    if cgpa_eligible
+                    else f"Target CGPA {prof['min_cgpa']}+ for top drives"
+                ),
+            ]
 
             results.append({
                 "career_track": track,
@@ -413,8 +494,13 @@ class MLEngine:
                 "ml_probability": round(float(probs[idx]), 3),
                 "matched_skills": matched,
                 "missing_skills": missing[:6],
+                "fresher_salary": prof["fresher_salary"],
                 "avg_salary": prof["avg_salary"],
                 "demand_growth": prof["demand_growth"],
+                "min_cgpa": prof["min_cgpa"],
+                "cgpa_eligible": cgpa_eligible,
+                "top_recruiters": prof["top_recruiters"],
+                "match_reasons": reasons,
                 "description": prof["description"],
             })
 
