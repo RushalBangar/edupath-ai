@@ -72,6 +72,8 @@ def ensure_schema_and_seed(seed_path: Path) -> None:
                     employee_id TEXT NOT NULL DEFAULT '',
                     office_location TEXT NOT NULL DEFAULT '',
                     office_hours TEXT NOT NULL DEFAULT '',
+                    staff_role TEXT NOT NULL DEFAULT 'hod',
+                    assigned_subject TEXT NOT NULL DEFAULT '',
                     prn_reg_no TEXT NOT NULL DEFAULT '',
                     semester INTEGER NOT NULL DEFAULT 4,
                     division TEXT NOT NULL DEFAULT 'A',
@@ -83,6 +85,12 @@ def ensure_schema_and_seed(seed_path: Path) -> None:
                     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 );
                 """
+            )
+            cur.execute(
+                "ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS staff_role TEXT NOT NULL DEFAULT 'hod';"
+            )
+            cur.execute(
+                "ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS assigned_subject TEXT NOT NULL DEFAULT '';"
             )
             cur.execute("SELECT COUNT(*) AS cnt FROM students;")
             row = cur.fetchone()
@@ -262,19 +270,29 @@ def _default_profile(user: dict[str, Any], seed_path: Path) -> dict[str, Any]:
     role = user.get("role", "student")
     name = user.get("name", "EduPathAI User")
     if role == "staff":
+        staff_role = user.get("staff_role") or "hod"
+        assigned_subject = user.get("assigned_subject") or (
+            "All Department Subjects" if staff_role == "hod" else "Machine Learning"
+        )
         return {
             "email": email,
             "role": "staff",
+            "staff_role": staff_role,
+            "assigned_subject": assigned_subject,
             "full_name": name,
             "phone": "",
             "department": "AI & Data Science",
-            "bio": "Faculty mentor & academic advisor supporting student progression and placement readiness.",
-            "designation": "Assistant Professor & PTG Mentor",
-            "employee_id": "FAC-204",
+            "bio": (
+                "Head of Department overseeing full branch progression, T&P readiness, and academic compliance."
+                if staff_role == "hod"
+                else f"Subject faculty teaching {assigned_subject} and mentoring assigned students."
+            ),
+            "designation": "Head of Department (HOD)" if staff_role == "hod" else "Assistant Professor",
+            "employee_id": "HOD-101" if staff_role == "hod" else "FAC-204",
             "office_location": "Academic Block B · Room 302",
             "office_hours": "Mon–Fri · 2:00 PM – 4:00 PM",
             "prn_reg_no": "",
-            "semester": 1,
+            "semester": 6 if staff_role == "faculty" else 1,
             "division": "",
             "cgpa": 0.0,
             "target_role": "",
@@ -285,6 +303,8 @@ def _default_profile(user: dict[str, Any], seed_path: Path) -> dict[str, Any]:
     return {
         "email": email,
         "role": "student",
+        "staff_role": "",
+        "assigned_subject": "",
         "full_name": name,
         "phone": "",
         "department": "B.E. AI & Data Science",
@@ -326,6 +346,7 @@ def get_user_profile(user: dict[str, Any], seed_path: Path) -> dict[str, Any]:
                 """
                 SELECT email, role, full_name, phone, department, bio,
                        designation, employee_id, office_location, office_hours,
+                       staff_role, assigned_subject,
                        prn_reg_no, semester, division, cgpa, target_role,
                        skills, linkedin_url, github_url
                 FROM user_profiles
@@ -355,6 +376,8 @@ def upsert_user_profile(
         "employee_id": payload.get("employee_id", "").strip(),
         "office_location": payload.get("office_location", "").strip(),
         "office_hours": payload.get("office_hours", "").strip(),
+        "staff_role": payload.get("staff_role", "").strip() or ("hod" if role == "staff" else ""),
+        "assigned_subject": payload.get("assigned_subject", "").strip(),
         "prn_reg_no": payload.get("prn_reg_no", "").strip(),
         "semester": int(payload.get("semester", 4)),
         "division": payload.get("division", "").strip(),
@@ -382,12 +405,14 @@ def upsert_user_profile(
                 INSERT INTO user_profiles (
                     email, role, full_name, phone, department, bio,
                     designation, employee_id, office_location, office_hours,
+                    staff_role, assigned_subject,
                     prn_reg_no, semester, division, cgpa, target_role,
                     skills, linkedin_url, github_url, updated_at
                 )
                 VALUES (
                     %s, %s, %s, %s, %s, %s,
                     %s, %s, %s, %s,
+                    %s, %s,
                     %s, %s, %s, %s, %s,
                     %s, %s, %s, NOW()
                 )
@@ -401,6 +426,8 @@ def upsert_user_profile(
                     employee_id = EXCLUDED.employee_id,
                     office_location = EXCLUDED.office_location,
                     office_hours = EXCLUDED.office_hours,
+                    staff_role = EXCLUDED.staff_role,
+                    assigned_subject = EXCLUDED.assigned_subject,
                     prn_reg_no = EXCLUDED.prn_reg_no,
                     semester = EXCLUDED.semester,
                     division = EXCLUDED.division,
@@ -412,6 +439,7 @@ def upsert_user_profile(
                     updated_at = NOW()
                 RETURNING email, role, full_name, phone, department, bio,
                           designation, employee_id, office_location, office_hours,
+                          staff_role, assigned_subject,
                           prn_reg_no, semester, division, cgpa, target_role,
                           skills, linkedin_url, github_url;
                 """,
@@ -426,6 +454,8 @@ def upsert_user_profile(
                     record["employee_id"],
                     record["office_location"],
                     record["office_hours"],
+                    record["staff_role"],
+                    record["assigned_subject"],
                     record["prn_reg_no"],
                     record["semester"],
                     record["division"],

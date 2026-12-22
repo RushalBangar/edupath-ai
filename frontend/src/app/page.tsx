@@ -55,16 +55,47 @@ interface MetricsResponse {
 const NAV_ITEMS: {
   id: ModuleId;
   label: string;
+  facultyLabel?: string;
   icon: React.ComponentType<{ className?: string }>;
   roles?: ("staff" | "student")[];
+  staffRoles?: ("hod" | "faculty")[];
 }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "students", label: "Student Management", icon: Users, roles: ["staff"] },
-  { id: "defaulters", label: "Defaulter Watch", icon: FileWarning, roles: ["staff"] },
-  { id: "placement", label: "Placement Readiness", icon: Briefcase, roles: ["staff"] },
-  { id: "analytics", label: "Branch Analytics", icon: BarChart3, roles: ["staff"] },
+  {
+    id: "students",
+    label: "Student Management",
+    facultyLabel: "My Subject Cohort",
+    icon: Users,
+    roles: ["staff"],
+  },
+  {
+    id: "defaulters",
+    label: "Defaulter Watch",
+    facultyLabel: "Subject Defaulters",
+    icon: FileWarning,
+    roles: ["staff"],
+  },
+  {
+    id: "placement",
+    label: "Placement Readiness",
+    icon: Briefcase,
+    roles: ["staff"],
+    staffRoles: ["hod"],
+  },
+  {
+    id: "analytics",
+    label: "Branch Analytics",
+    icon: BarChart3,
+    roles: ["staff"],
+    staffRoles: ["hod"],
+  },
   { id: "performance", label: "Performance Predictor", icon: Activity },
-  { id: "admission", label: "Admission Assistant", icon: GraduationCap },
+  {
+    id: "admission",
+    label: "Admission Assistant",
+    icon: GraduationCap,
+    staffRoles: ["hod"],
+  },
   { id: "resume", label: "Resume Analyzer", icon: FileSearch, roles: ["student"] },
   { id: "career", label: "Career Engine", icon: Briefcase, roles: ["student"] },
   { id: "learning", label: "Learning Path", icon: BookOpen, roles: ["student"] },
@@ -152,9 +183,14 @@ export default function HomePage() {
     "Quantitative / FinTech Analyst",
   ];
 
-  const visibleNavItems = NAV_ITEMS.filter(
-    (item) => !item.roles || (user && item.roles.includes(user.role))
-  );
+  const visibleNavItems = NAV_ITEMS.filter((item) => {
+    if (item.roles && (!user || !item.roles.includes(user.role))) return false;
+    if (user?.role === "staff" && item.staffRoles) {
+      const sr: "hod" | "faculty" = user.staff_role === "faculty" ? "faculty" : "hod";
+      if (!item.staffRoles.includes(sr)) return false;
+    }
+    return true;
+  });
 
   if (authChecking) {
     return (
@@ -267,7 +303,11 @@ export default function HomePage() {
                   }`}
                 >
                   <Icon className={`h-4 w-4 shrink-0 transition-colors ${isActive ? "text-[#0037B0]" : "text-[#64748B]"}`} />
-                  <span>{item.label}</span>
+                  <span>
+                    {user.staff_role === "faculty" && item.facultyLabel
+                      ? item.facultyLabel
+                      : item.label}
+                  </span>
                 </button>
               );
             })}
@@ -333,7 +373,11 @@ export default function HomePage() {
               ) : (
                 <GraduationCap className="h-3 w-3" />
               )}
-              {user.role === "staff" ? "Staff" : "Student"}
+              {user.role === "staff"
+                ? user.staff_role === "faculty"
+                  ? "Subject Faculty"
+                  : "HOD"
+                : "Student"}
             </span>
             <button
               type="button"
@@ -425,7 +469,17 @@ export default function HomePage() {
         open={profileOpen}
         roles={roles}
         onClose={() => setProfileOpen(false)}
-        onProfileSaved={(updatedUser) => setUser(updatedUser)}
+        onProfileSaved={async (updatedUser) => {
+          setUser(updatedUser);
+          if (updatedUser.role === "staff") {
+            try {
+              const list = await apiGet<StudentRecord[]>("/api/students");
+              setStudents(list);
+            } catch {
+              // ignore refresh errors
+            }
+          }
+        }}
       />
     </div>
   );

@@ -24,6 +24,8 @@ export interface UserProfile {
   employee_id: string;
   office_location: string;
   office_hours: string;
+  staff_role?: string;
+  assigned_subject?: string;
   prn_reg_no: string;
   semester: number;
   division: string;
@@ -97,6 +99,8 @@ export default function ProfileModal({
         employee_id: profile.employee_id,
         office_location: profile.office_location,
         office_hours: profile.office_hours,
+        staff_role: profile.staff_role || "",
+        assigned_subject: profile.assigned_subject || "",
         prn_reg_no: profile.prn_reg_no,
         semester: Number(profile.semester) || 4,
         division: profile.division,
@@ -266,6 +270,37 @@ export default function ProfileModal({
                         className={inputClass}
                       />
                     </div>
+                    {profile.staff_role === "faculty" && (
+                      <>
+                        <div>
+                          <label className="block text-xs font-semibold text-[#1E293B]">
+                            Assigned Subject
+                          </label>
+                          <input
+                            type="text"
+                            value={profile.assigned_subject || ""}
+                            onChange={(e) => updateField("assigned_subject", e.target.value)}
+                            placeholder="Machine Learning"
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-[#1E293B]">
+                            Assigned Semester (1–8)
+                          </label>
+                          <input
+                            type="number"
+                            min={1}
+                            max={8}
+                            value={profile.semester}
+                            onChange={(e) =>
+                              updateField("semester", parseInt(e.target.value, 10) || 6)
+                            }
+                            className={inputClass}
+                          />
+                        </div>
+                      </>
+                    )}
                   </>
                 ) : (
                   <>

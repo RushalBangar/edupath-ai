@@ -60,6 +60,7 @@ const MODULES: {
   icon: React.ComponentType<{ className?: string }>;
   badge: string;
   roles?: ("staff" | "student")[];
+  staffRoles?: ("hod" | "faculty")[];
 }[] = [
   {
     id: "students",
@@ -84,6 +85,7 @@ const MODULES: {
     icon: Briefcase,
     badge: "T&P Cell",
     roles: ["staff"],
+    staffRoles: ["hod"],
   },
   {
     id: "analytics",
@@ -92,6 +94,7 @@ const MODULES: {
     icon: BarChart3,
     badge: "HOD Insights",
     roles: ["staff"],
+    staffRoles: ["hod"],
   },
   {
     id: "performance",
@@ -106,6 +109,7 @@ const MODULES: {
     desc: "Evaluate university program eligibility, admission probability, and prerequisite gaps.",
     icon: GraduationCap,
     badge: "Admissions",
+    staffRoles: ["hod"],
   },
   {
     id: "resume",
@@ -155,6 +159,8 @@ export default function OverviewModule({
   onNavigate,
 }: OverviewProps) {
   const isStaff = user.role === "staff";
+  const isFaculty = isStaff && user.staff_role === "faculty";
+  const staffRole: "hod" | "faculty" = isFaculty ? "faculty" : "hod";
   const perf = metrics?.student_performance_model;
   const career = metrics?.career_recommendation_model;
   const studentCount = students.length;
@@ -169,9 +175,11 @@ export default function OverviewModule({
     ? (students.reduce((acc, s) => acc + s.attendance, 0) / studentCount).toFixed(1)
     : "—";
 
-  const visibleModules = MODULES.filter(
-    (m) => !m.roles || m.roles.includes(user.role)
-  );
+  const visibleModules = MODULES.filter((m) => {
+    if (m.roles && !m.roles.includes(user.role)) return false;
+    if (isStaff && m.staffRoles && !m.staffRoles.includes(staffRole)) return false;
+    return true;
+  });
 
   return (
     <div className="space-y-6">
@@ -204,11 +212,17 @@ export default function OverviewModule({
 
             <div>
               <h2 className="font-display text-2xl font-bold tracking-tight text-[#0F172A] md:text-[28px]">
-                {isStaff ? "Department Advising Overview" : "Your Engineering & T&P Hub"}
+                {isFaculty
+                  ? `Subject Workspace · ${user.assigned_subject || "Assigned Subject"}`
+                  : isStaff
+                  ? "Department Advising Overview (HOD)"
+                  : "Your Engineering & T&P Hub"}
               </h2>
               <p className="mt-1 max-w-2xl text-sm text-[#334155]">
-                {isStaff
-                  ? "Monitor student cohort standing, identify 75% attendance defaulters early, and guide academic outcomes."
+                {isFaculty
+                  ? "Monitor attendance defaulters, internal progress, and exam readiness for your assigned subject batch."
+                  : isStaff
+                  ? "Monitor whole-branch standing, identify 75% attendance defaulters early, and oversee T&P readiness."
                   : "Track your semester readiness, review your resume for campus placements, and build your skill roadmap."}
               </p>
             </div>

@@ -30,6 +30,8 @@ export interface AuthUser {
   email: string;
   name: string;
   role: "staff" | "student";
+  staff_role?: "hod" | "faculty" | "";
+  assigned_subject?: string;
   subtitle?: string;
 }
 
@@ -195,9 +197,15 @@ export default function StudentsModule({
             <Users className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="font-display text-xl font-bold text-[#0F172A]">Smart Student Management</h2>
+            <h2 className="font-display text-xl font-bold text-[#0F172A]">
+              {user?.staff_role === "faculty"
+                ? `Subject Cohort · ${user.assigned_subject || "Assigned Subject"}`
+                : "Smart Student Management"}
+            </h2>
             <p className="text-sm text-[#434655]">
-              Track academic standing, 75% attendance compliance, and batch CSV imports/exports.
+              {user?.staff_role === "faculty"
+                ? "Manage attendance and academic standing for your assigned subject batch."
+                : "Track branch-wide academic standing, 75% attendance compliance, and batch CSV imports/exports."}
             </p>
           </div>
         </div>

@@ -112,6 +112,8 @@ class ProfileUpdateRequest(BaseModel):
     employee_id: str = Field("", max_length=40)
     office_location: str = Field("", max_length=120)
     office_hours: str = Field("", max_length=120)
+    staff_role: str = Field("", max_length=20)
+    assigned_subject: str = Field("", max_length=120)
     prn_reg_no: str = Field("", max_length=40)
     semester: int = Field(4, ge=1, le=8)
     division: str = Field("A", max_length=10)
@@ -154,8 +156,12 @@ def get_model_metrics() -> dict[str, Any]:
 
 def _format_profile_subtitle(profile: dict[str, Any]) -> str:
     if profile.get("role") == "staff":
-        parts = [p for p in [profile.get("designation"), profile.get("department")] if p]
-        return " · ".join(parts) or "Faculty & Advising"
+        if profile.get("staff_role") == "faculty":
+            subj = profile.get("assigned_subject") or "Assigned Subject"
+            sem = f"Sem {profile['semester']}" if profile.get("semester") else ""
+            return " · ".join(p for p in ["Subject Faculty", subj, sem] if p)
+        parts = [p for p in [profile.get("designation") or "HOD", profile.get("department")] if p]
+        return " · ".join(parts) or "HOD · Whole Branch"
     parts = [
         p
         for p in [
@@ -174,12 +180,20 @@ def login(req: LoginRequest) -> dict[str, Any]:
     if not user:
         raise HTTPException(status_code=401, detail="Invalid email or password.")
     profile = db_get_user_profile(
-        {"sub": user["email"], "name": user["name"], "role": user["role"]},
+        {
+            "sub": user["email"],
+            "name": user["name"],
+            "role": user["role"],
+            "staff_role": user.get("staff_role", ""),
+            "assigned_subject": user.get("assigned_subject", ""),
+        },
         DATA_DIR / "students_cohort.json",
     )
     enriched_user = {
         **user,
         "name": profile.get("full_name") or user["name"],
+        "staff_role": profile.get("staff_role") or user.get("staff_role", ""),
+        "assigned_subject": profile.get("assigned_subject") or user.get("assigned_subject", ""),
         "subtitle": _format_profile_subtitle(profile),
     }
     return {
@@ -196,6 +210,8 @@ def get_me(user: dict[str, Any] = Depends(require_auth)) -> dict[str, Any]:
         "email": user["sub"],
         "name": profile.get("full_name") or user["name"],
         "role": user["role"],
+        "staff_role": profile.get("staff_role") or user.get("staff_role", ""),
+        "assigned_subject": profile.get("assigned_subject") or user.get("assigned_subject", ""),
         "subtitle": _format_profile_subtitle(profile),
     }
 
@@ -222,14 +238,29 @@ def update_my_profile(
             "email": saved["email"],
             "name": saved["full_name"],
             "role": saved["role"],
+            "staff_role": saved.get("staff_role", ""),
+            "assigned_subject": saved.get("assigned_subject", ""),
             "subtitle": _format_profile_subtitle(saved),
         },
     }
 
 
+def _scope_students_for_staff(
+    students: list[dict[str, Any]], user: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """HOD sees whole branch; Subject Faculty sees students in their assigned semester."""
+    profile = db_get_user_profile(user, DATA_DIR / "students_cohort.json")
+    if profile.get("staff_role") == "faculty":
+        sem = int(profile.get("semester") or 6)
+        scoped = [s for s in students if int(s.get("semester", 0)) == sem]
+        return scoped
+    return students
+
+
 @app.get("/api/students")
-def list_students(_: dict[str, Any] = Depends(require_staff)) -> list[dict[str, Any]]:
-    return db_list_students(DATA_DIR / "students_cohort.json")
+def list_students(user: dict[str, Any] = Depends(require_staff)) -> list[dict[str, Any]]:
+    all_students = db_list_students(DATA_DIR / "students_cohort.json")
+    return _scope_students_for_staff(all_students, user)
 
 
 @app.get("/api/students/summary")
@@ -337,8 +368,10 @@ async def import_students_csv(
 
 
 @app.get("/api/students/export-csv")
-def export_students_csv(_: dict[str, Any] = Depends(require_staff)) -> Response:
-    students = db_list_students(DATA_DIR / "students_cohort.json")
+def export_students_csv(user: dict[str, Any] = Depends(require_staff)) -> Response:
+    students = _scope_students_for_staff(
+        db_list_students(DATA_DIR / "students_cohort.json"), user
+    )
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow([

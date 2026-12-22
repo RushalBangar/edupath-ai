@@ -28,6 +28,7 @@ _TOKEN_TTL_SECONDS = 60 * 60 * 12  # 12 hours
 _security = HTTPBearer(auto_error=False)
 
 UserRole = Literal["staff", "student"]
+StaffRole = Literal["hod", "faculty"]
 
 
 def _get_secret() -> bytes:
@@ -53,7 +54,7 @@ def authenticate_user(
     if portal == "staff":
         expected_email = os.getenv("ADMIN_EMAIL", "admin@edupath.ai").strip().lower()
         expected_password = os.getenv("ADMIN_PASSWORD", "EduPathAdmin2026!")
-        staff_name = os.getenv("ADMIN_NAME", "Academic Administrator")
+        staff_name = os.getenv("ADMIN_NAME", "Dr. R. Sharma (HOD)")
         if hmac.compare_digest(normalized_email, expected_email) and hmac.compare_digest(
             password, expected_password
         ):
@@ -61,7 +62,25 @@ def authenticate_user(
                 "email": expected_email,
                 "name": staff_name,
                 "role": "staff",
-                "subtitle": "Faculty & Advising",
+                "staff_role": "hod",
+                "assigned_subject": "All Department Subjects",
+                "subtitle": "HOD · Whole Branch Access",
+            }
+
+        faculty_email = os.getenv("FACULTY_EMAIL", "faculty@edupath.ai").strip().lower()
+        faculty_password = os.getenv("FACULTY_PASSWORD", "EduPathFaculty2026!")
+        faculty_name = os.getenv("FACULTY_NAME", "Prof. S. Kulkarni")
+        faculty_subject = os.getenv("FACULTY_SUBJECT", "Machine Learning")
+        if hmac.compare_digest(normalized_email, faculty_email) and hmac.compare_digest(
+            password, faculty_password
+        ):
+            return {
+                "email": faculty_email,
+                "name": faculty_name,
+                "role": "staff",
+                "staff_role": "faculty",
+                "assigned_subject": faculty_subject,
+                "subtitle": f"Subject Faculty · {faculty_subject}",
             }
         return None
 
@@ -88,6 +107,8 @@ def create_access_token(user: dict[str, str]) -> str:
         "sub": user["email"],
         "name": user["name"],
         "role": user["role"],
+        "staff_role": user.get("staff_role", "hod" if user["role"] == "staff" else ""),
+        "assigned_subject": user.get("assigned_subject", ""),
         "subtitle": user.get("subtitle", ""),
         "exp": int(time.time()) + _TOKEN_TTL_SECONDS,
     }
