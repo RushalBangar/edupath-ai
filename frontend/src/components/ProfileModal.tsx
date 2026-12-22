@@ -125,12 +125,12 @@ export default function ProfileModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
+      className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="profile-modal-title"
     >
-      <div className="animate-fade-slide-up relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/70 bg-white/85 backdrop-blur-2xl ring-1 ring-inset ring-white shadow-[0_32px_80px_-16px_rgba(0,55,176,0.22)]">
+      <div className="animate-modal-in relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/70 bg-white/85 backdrop-blur-2xl ring-1 ring-inset ring-white shadow-[0_32px_80px_-16px_rgba(0,55,176,0.22)]">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#C4C5D7]/45 px-6 py-4">
           <div className="flex items-center gap-3">

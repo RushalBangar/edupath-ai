@@ -297,7 +297,7 @@ export default function OverviewModule({
       {/* Role-Specific Summary Cards */}
       {isStaff ? (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="animate-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="glass-card rounded-2xl p-4">
               <div className="flex items-center justify-between text-xs font-medium text-[#434655]">
                 <span>Managed Student Cohort</span>
@@ -402,7 +402,7 @@ export default function OverviewModule({
           )}
         </>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="animate-stagger grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="glass-card rounded-2xl p-5">
             <div className="flex items-center justify-between text-xs font-medium text-[#434655]">
               <span>Student Profile</span>
@@ -455,7 +455,7 @@ export default function OverviewModule({
             ? `Advising & Intelligence Tools (${visibleModules.length})`
             : `Your Career & Study Tools (${visibleModules.length})`}
         </h3>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="animate-stagger grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {visibleModules.map((m) => {
             const Icon = m.icon;
             return (

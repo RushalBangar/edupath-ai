@@ -85,12 +85,12 @@ export default function AuthModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+      className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="animate-fade-slide-up relative w-full max-w-3xl overflow-hidden rounded-3xl border border-white/60 bg-white/75 backdrop-blur-2xl ring-1 ring-inset ring-white/90 shadow-[0_32px_80px_-16px_rgba(0,55,176,0.22)] md:grid md:grid-cols-12">
+      <div className="animate-modal-in relative w-full max-w-3xl overflow-hidden rounded-3xl border border-white/60 bg-white/75 backdrop-blur-2xl ring-1 ring-inset ring-white/90 shadow-[0_32px_80px_-16px_rgba(0,55,176,0.22)] md:grid md:grid-cols-12">
         <button
           type="button"
           onClick={onClose}

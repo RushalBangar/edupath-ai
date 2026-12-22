@@ -71,7 +71,7 @@ export default function BranchAnalyticsModule({ students }: BranchAnalyticsProps
         <h3 className="font-display text-sm font-bold text-[#0F172A]">
           Department / Branch Breakdown
         </h3>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="animate-stagger grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {byBranch.map((b) => (
             <div key={b.label} className="glass-card rounded-2xl p-5 space-y-3">
               <div className="flex items-start justify-between gap-2">

@@ -351,13 +351,19 @@ export default function HomePage() {
                 <button
                   key={item.id}
                   onClick={() => setActive(item.id)}
-                  className={`flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 cursor-pointer active:scale-[0.98] ${
+                  className={`relative flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 cursor-pointer active:scale-[0.98] ${
                     isActive
-                      ? "bg-white/95 text-[#0037B0] font-semibold shadow-sm border border-[#0037B0]/20"
-                      : "text-[#334155] hover:bg-white/65 hover:text-[#0F172A] border border-transparent"
+                      ? "bg-white/95 text-[#0037B0] font-semibold shadow-sm border border-[#0037B0]/20 translate-x-0.5"
+                      : "text-[#334155] hover:bg-white/65 hover:text-[#0F172A] hover:translate-x-0.5 border border-transparent"
                   }`}
                 >
-                  <Icon className={`h-4 w-4 shrink-0 transition-colors ${isActive ? "text-[#0037B0]" : "text-[#64748B]"}`} />
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="hidden lg:block absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-gradient-to-b from-[#0037B0] to-[#006A61]"
+                    />
+                  )}
+                  <Icon className={`h-4 w-4 shrink-0 transition-transform duration-200 ${isActive ? "text-[#0037B0] scale-110" : "text-[#64748B]"}`} />
                   <span>
                     {user.staff_role === "faculty" && item.facultyLabel
                       ? item.facultyLabel
@@ -468,7 +474,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div key={active} className="animate-fade-slide-up">
+        <div key={active} className="animate-module-switch">
           {active === "overview" && (
             <OverviewModule
               metrics={metrics}

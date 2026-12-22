@@ -165,7 +165,7 @@ export default function LearningPathModule({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="animate-stagger grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {plan.roadmap.map((step) => (
               <div
                 key={step.week}

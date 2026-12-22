@@ -162,7 +162,7 @@ export default function AdmissionModule() {
       </form>
 
       {results && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="animate-stagger grid grid-cols-1 gap-4 md:grid-cols-2">
           {results.map((p) => {
             const tierColor =
               p.tier === "Safe"

@@ -201,7 +201,7 @@ export default function CareerModule({
       </form>
 
       {matches && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="animate-stagger grid grid-cols-1 gap-4 md:grid-cols-2">
           {matches.map((m, i) => (
             <div
               key={m.career_track}
