@@ -6,10 +6,12 @@ import {
   AlertTriangle,
   ArrowRight,
   Award,
+  BarChart3,
   BookOpen,
   Briefcase,
   Compass,
   FileSearch,
+  FileWarning,
   GraduationCap,
   MessageSquareCode,
   Sparkles,
@@ -21,6 +23,9 @@ export type ModuleId =
   | "overview"
   | "admission"
   | "students"
+  | "defaulters"
+  | "placement"
+  | "analytics"
   | "performance"
   | "resume"
   | "career"
@@ -59,9 +64,33 @@ const MODULES: {
   {
     id: "students",
     title: "Smart Student Management",
-    desc: "Monitor cohort GPA, attendance, study cadence, and early-warning risk flags.",
+    desc: "Monitor cohort CGPA, attendance, batch CSV imports, and HOD risk exports.",
     icon: Users,
     badge: "Cohort Tracking",
+    roles: ["staff"],
+  },
+  {
+    id: "defaulters",
+    title: "Defaulter & Attendance Watch",
+    desc: "Track students below the 75% attendance rule and draft PTG parent notices.",
+    icon: FileWarning,
+    badge: "75% Rule",
+    roles: ["staff"],
+  },
+  {
+    id: "placement",
+    title: "T&P Placement Readiness",
+    desc: "Filter drive eligibility by company CGPA cutoffs, attendance, and target roles.",
+    icon: Briefcase,
+    badge: "T&P Cell",
+    roles: ["staff"],
+  },
+  {
+    id: "analytics",
+    title: "Branch & Semester Analytics",
+    desc: "Compare average CGPA, attendance compliance, and risk mix across branches.",
+    icon: BarChart3,
+    badge: "HOD Insights",
     roles: ["staff"],
   },
   {
@@ -190,7 +219,7 @@ export default function OverviewModule({
                 <>
                   <button
                     type="button"
-                    onClick={() => onNavigate("students")}
+                    onClick={() => onNavigate("defaulters")}
                     className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border transition cursor-pointer ${
                       defaulterCount > 0
                         ? "bg-rose-50/90 text-rose-700 border-rose-200 hover:bg-rose-100"

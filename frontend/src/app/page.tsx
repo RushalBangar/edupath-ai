@@ -3,9 +3,11 @@
 import React, { useEffect, useState } from "react";
 import {
   Activity,
+  BarChart3,
   BookOpen,
   Briefcase,
   FileSearch,
+  FileWarning,
   GraduationCap,
   LayoutDashboard,
   Loader2,
@@ -24,6 +26,9 @@ import StudentsModule, { AuthUser, StudentRecord } from "@/components/StudentsMo
 import AuthModal, { PortalRole } from "@/components/AuthModal";
 import LoginPage from "@/components/LoginPage";
 import ProfileModal from "@/components/ProfileModal";
+import DefaulterWatchModule from "@/components/DefaulterWatchModule";
+import PlacementReadinessModule from "@/components/PlacementReadinessModule";
+import BranchAnalyticsModule from "@/components/BranchAnalyticsModule";
 import PerformanceModule from "@/components/PerformanceModule";
 import ResumeModule from "@/components/ResumeModule";
 import CareerModule from "@/components/CareerModule";
@@ -55,6 +60,9 @@ const NAV_ITEMS: {
 }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "students", label: "Student Management", icon: Users, roles: ["staff"] },
+  { id: "defaulters", label: "Defaulter Watch", icon: FileWarning, roles: ["staff"] },
+  { id: "placement", label: "Placement Readiness", icon: Briefcase, roles: ["staff"] },
+  { id: "analytics", label: "Branch Analytics", icon: BarChart3, roles: ["staff"] },
   { id: "performance", label: "Performance Predictor", icon: Activity },
   { id: "admission", label: "Admission Assistant", icon: GraduationCap },
   { id: "resume", label: "Resume Analyzer", icon: FileSearch, roles: ["student"] },
@@ -378,7 +386,17 @@ export default function HomePage() {
               user={user}
               onOpenAuth={openAuthModal}
               onStudentAdded={(s) => setStudents((prev) => [s, ...prev])}
+              onStudentsImported={(rows) => setStudents((prev) => [...rows, ...prev])}
             />
+          )}
+          {active === "defaulters" && user.role === "staff" && (
+            <DefaulterWatchModule students={students} />
+          )}
+          {active === "placement" && user.role === "staff" && (
+            <PlacementReadinessModule students={students} roles={roles} />
+          )}
+          {active === "analytics" && user.role === "staff" && (
+            <BranchAnalyticsModule students={students} />
           )}
           {active === "performance" && <PerformanceModule />}
           {active === "resume" && (

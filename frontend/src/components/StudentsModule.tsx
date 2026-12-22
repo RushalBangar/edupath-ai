@@ -1,8 +1,18 @@
 "use client";
 
 import React, { useState } from "react";
-import { Users, Plus, Search, Lock, ShieldCheck } from "lucide-react";
-import { apiPost } from "@/lib/api";
+import {
+  Users,
+  Plus,
+  Search,
+  Lock,
+  ShieldCheck,
+  Upload,
+  Download,
+  Loader2,
+  CheckCircle2,
+} from "lucide-react";
+import { apiPost, apiUpload, getAuthToken } from "@/lib/api";
 
 export interface StudentRecord {
   id: string;
@@ -29,6 +39,7 @@ interface StudentsProps {
   user: AuthUser | null;
   onOpenAuth: (portal: "staff" | "student") => void;
   onStudentAdded: (s: StudentRecord) => void;
+  onStudentsImported: (rows: StudentRecord[]) => void;
 }
 
 export default function StudentsModule({
@@ -37,12 +48,16 @@ export default function StudentsModule({
   user,
   onOpenAuth,
   onStudentAdded,
+  onStudentsImported,
 }: StudentsProps) {
   const [search, setSearch] = useState("");
   const [riskFilter, setRiskFilter] = useState<string>("All");
   const [showAdd, setShowAdd] = useState(false);
 
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [importMsg, setImportMsg] = useState<string | null>(null);
 
   const [name, setName] = useState("");
   const [program, setProgram] = useState("B.E. AI & Data Science");
@@ -124,6 +139,54 @@ export default function StudentsModule({
     );
   }
 
+  const handleCsvImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImporting(true);
+    setSubmitError(null);
+    setImportMsg(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await apiUpload<{ imported_count: number; students: StudentRecord[] }>(
+        "/api/students/import-csv",
+        fd
+      );
+      onStudentsImported(res.students);
+      setImportMsg(`Imported ${res.imported_count} student records from ${file.name}.`);
+    } catch {
+      setSubmitError("CSV import failed. Ensure columns like name, branch, semester, cgpa, attendance are present.");
+    } finally {
+      setImporting(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleCsvExport = async () => {
+    setExporting(true);
+    setSubmitError(null);
+    try {
+      const token = getAuthToken();
+      const res = await fetch("/api/ml/api/students/export-csv", {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) throw new Error("Export failed");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "edupath_hod_risk_report.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      setSubmitError("Could not export HOD report. Please verify your staff session.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -134,18 +197,41 @@ export default function StudentsModule({
           <div>
             <h2 className="font-display text-xl font-bold text-[#0F172A]">Smart Student Management</h2>
             <p className="text-sm text-[#434655]">
-              Track academic standing, attendance, and automated early-warning risk flags.
+              Track academic standing, 75% attendance compliance, and batch CSV imports/exports.
             </p>
           </div>
         </div>
 
-        <button
-          onClick={() => setShowAdd(!showAdd)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#0037B0] to-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(0,55,176,0.4)] hover:from-[#002B8C] hover:to-[#1E40AF] active:scale-[0.98] transition cursor-pointer"
-        >
-          <Plus className="h-4 w-4" /> Add Student
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex items-center gap-1.5 rounded-xl border border-[#C4C5D7]/70 bg-white/80 px-3.5 py-2 text-xs font-semibold text-[#1E293B] hover:bg-white active:scale-[0.98] transition cursor-pointer">
+            {importing ? <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0037B0]" /> : <Upload className="h-3.5 w-3.5 text-[#0037B0]" />}
+            <span>{importing ? "Importing..." : "Import CSV"}</span>
+            <input type="file" accept=".csv" onChange={handleCsvImport} className="hidden" />
+          </label>
+          <button
+            type="button"
+            onClick={handleCsvExport}
+            disabled={exporting}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#C4C5D7]/70 bg-white/80 px-3.5 py-2 text-xs font-semibold text-[#1E293B] hover:bg-white active:scale-[0.98] disabled:opacity-50 transition cursor-pointer"
+          >
+            {exporting ? <Loader2 className="h-3.5 w-3.5 animate-spin text-[#006A61]" /> : <Download className="h-3.5 w-3.5 text-[#006A61]" />}
+            <span>Export HOD CSV</span>
+          </button>
+          <button
+            onClick={() => setShowAdd(!showAdd)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#0037B0] to-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(0,55,176,0.4)] hover:from-[#002B8C] hover:to-[#1E40AF] active:scale-[0.98] transition cursor-pointer"
+          >
+            <Plus className="h-4 w-4" /> Add Student
+          </button>
+        </div>
       </div>
+
+      {importMsg && (
+        <div className="animate-fade-slide-up flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>{importMsg}</span>
+        </div>
+      )}
 
       {submitError && (
         <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">

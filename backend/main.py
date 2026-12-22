@@ -5,17 +5,19 @@ Exposes REST API endpoints for all 7 Education & Career Intelligence modules.
 
 from __future__ import annotations
 
+import csv
 import io
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 
 from auth import UserRole, authenticate_user, create_access_token, require_auth, require_staff
 from db import (
+    bulk_create_students as db_bulk_create_students,
     create_student as db_create_student,
     ensure_schema_and_seed,
     get_user_profile as db_get_user_profile,
@@ -249,16 +251,20 @@ def students_summary(_: dict[str, Any] = Depends(require_staff)) -> dict[str, An
     }
 
 
+def _compute_student_risk(gpa: float, attendance: float) -> str:
+    if gpa < 6.5 or attendance < 75:
+        return "High"
+    if gpa < 7.5 or attendance < 82:
+        return "Medium"
+    return "Low"
+
+
 @app.post("/api/students")
 def add_student(
     req: StudentCreateRequest,
     _: dict[str, Any] = Depends(require_staff),
 ) -> dict[str, Any]:
-    risk = "Low"
-    if req.gpa < 6.5 or req.attendance < 75:
-        risk = "High"
-    elif req.gpa < 7.5 or req.attendance < 82:
-        risk = "Medium"
+    risk = _compute_student_risk(req.gpa, req.attendance)
 
     payload = {
         "name": req.name,
@@ -271,6 +277,100 @@ def add_student(
         "target_career": req.target_career,
     }
     return db_create_student(payload, DATA_DIR / "students_cohort.json")
+
+
+@app.post("/api/students/import-csv")
+async def import_students_csv(
+    file: UploadFile = File(...),
+    _: dict[str, Any] = Depends(require_staff),
+) -> dict[str, Any]:
+    raw = await file.read()
+    text = raw.decode("utf-8-sig", errors="ignore")
+    reader = csv.DictReader(io.StringIO(text))
+    if not reader.fieldnames:
+        raise HTTPException(status_code=400, detail="CSV file is empty or missing headers.")
+
+    payloads: list[dict[str, Any]] = []
+    for row in reader:
+        norm = {str(k).strip().lower(): (v or "").strip() for k, v in row.items() if k}
+        name = norm.get("name") or norm.get("student_name") or norm.get("full_name") or ""
+        if not name:
+            continue
+        program = norm.get("program") or norm.get("branch") or "B.E. AI & Data Science"
+        try:
+            semester = max(1, min(8, int(float(norm.get("semester") or norm.get("sem") or 4))))
+        except ValueError:
+            semester = 4
+        try:
+            gpa = max(0.0, min(10.0, float(norm.get("cgpa") or norm.get("gpa") or 7.5)))
+        except ValueError:
+            gpa = 7.5
+        try:
+            attendance = max(0.0, min(100.0, float(norm.get("attendance") or norm.get("att") or 80.0)))
+        except ValueError:
+            attendance = 80.0
+        try:
+            study_hours = max(0.0, min(60.0, float(norm.get("study_hours") or norm.get("study_hrs") or 14.0)))
+        except ValueError:
+            study_hours = 14.0
+        target_career = norm.get("target_career") or norm.get("target_role") or "AI / ML Engineer"
+
+        payloads.append({
+            "name": name,
+            "program": program,
+            "semester": semester,
+            "gpa": round(gpa, 2),
+            "attendance": round(attendance, 1),
+            "study_hours": round(study_hours, 1),
+            "risk": _compute_student_risk(gpa, attendance),
+            "target_career": target_career,
+        })
+
+    if not payloads:
+        raise HTTPException(
+            status_code=400,
+            detail="No valid student rows found. Include at least a 'name' column.",
+        )
+
+    created = db_bulk_create_students(payloads, DATA_DIR / "students_cohort.json")
+    return {"imported_count": len(created), "students": created}
+
+
+@app.get("/api/students/export-csv")
+def export_students_csv(_: dict[str, Any] = Depends(require_staff)) -> Response:
+    students = db_list_students(DATA_DIR / "students_cohort.json")
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow([
+        "ID",
+        "Name",
+        "Branch",
+        "Semester",
+        "CGPA",
+        "Attendance %",
+        "Defaulter (<75%)",
+        "Study Hrs/Wk",
+        "Risk Status",
+        "T&P Target Role",
+    ])
+    for s in students:
+        writer.writerow([
+            s.get("id", ""),
+            s.get("name", ""),
+            s.get("program", ""),
+            s.get("semester", ""),
+            s.get("gpa", ""),
+            s.get("attendance", ""),
+            "Yes" if float(s.get("attendance", 100)) < 75 else "No",
+            s.get("study_hours", ""),
+            s.get("risk", ""),
+            s.get("target_career", ""),
+        ])
+    return Response(
+        content=buf.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=edupath_hod_risk_report.csv"},
+    )
 
 
 @app.post("/api/performance/predict")

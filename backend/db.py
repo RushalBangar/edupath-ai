@@ -191,6 +191,71 @@ def create_student(payload: dict[str, Any], seed_path: Path) -> dict[str, Any]:
     return dict(created) if created else {"id": student_id, **payload}
 
 
+def bulk_create_students(
+    payloads: list[dict[str, Any]], seed_path: Path
+) -> list[dict[str, Any]]:
+    """Persist multiple student records with sequential STU-XXXX IDs."""
+    if not payloads:
+        return []
+
+    if not is_postgres_enabled():
+        students = json.loads(seed_path.read_text(encoding="utf-8"))
+        base_num = 1001 + len(students)
+        created_list: list[dict[str, Any]] = []
+        for idx, payload in enumerate(payloads):
+            rec = {"id": f"STU-{base_num + idx}", **payload}
+            students.insert(0, rec)
+            created_list.append(rec)
+        seed_path.write_text(json.dumps(students, indent=2), encoding="utf-8")
+        return created_list
+
+    ensure_schema_and_seed(seed_path)
+    created_list = []
+    with _connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT COALESCE(
+                    MAX(CAST(SUBSTRING(id FROM 5) AS INTEGER)),
+                    1000
+                ) + 1 AS next_num
+                FROM students
+                WHERE id ~ '^STU-[0-9]+$';
+                """
+            )
+            row = cur.fetchone()
+            next_num = int(row["next_num"]) if row else 1001
+
+            for idx, payload in enumerate(payloads):
+                student_id = f"STU-{next_num + idx}"
+                cur.execute(
+                    """
+                    INSERT INTO students (
+                        id, name, program, semester, gpa, attendance,
+                        study_hours, risk, target_career
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    RETURNING id, name, program, semester, gpa, attendance,
+                              study_hours, risk, target_career;
+                    """,
+                    (
+                        student_id,
+                        payload["name"],
+                        payload["program"],
+                        int(payload["semester"]),
+                        float(payload["gpa"]),
+                        float(payload["attendance"]),
+                        float(payload["study_hours"]),
+                        payload["risk"],
+                        payload["target_career"],
+                    ),
+                )
+                created = cur.fetchone()
+                created_list.append(dict(created) if created else {"id": student_id, **payload})
+        conn.commit()
+    return created_list
+
+
 def _default_profile(user: dict[str, Any], seed_path: Path) -> dict[str, Any]:
     """Return sensible initial profile defaults for a Staff or Student user."""
     email = user.get("sub") or user.get("email", "")
