@@ -59,6 +59,31 @@ def ensure_schema_and_seed(seed_path: Path) -> None:
                 );
                 """
             )
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS user_profiles (
+                    email TEXT PRIMARY KEY,
+                    role TEXT NOT NULL,
+                    full_name TEXT NOT NULL,
+                    phone TEXT NOT NULL DEFAULT '',
+                    department TEXT NOT NULL DEFAULT '',
+                    bio TEXT NOT NULL DEFAULT '',
+                    designation TEXT NOT NULL DEFAULT '',
+                    employee_id TEXT NOT NULL DEFAULT '',
+                    office_location TEXT NOT NULL DEFAULT '',
+                    office_hours TEXT NOT NULL DEFAULT '',
+                    prn_reg_no TEXT NOT NULL DEFAULT '',
+                    semester INTEGER NOT NULL DEFAULT 4,
+                    division TEXT NOT NULL DEFAULT 'A',
+                    cgpa DOUBLE PRECISION NOT NULL DEFAULT 8.0,
+                    target_role TEXT NOT NULL DEFAULT 'AI / ML Engineer',
+                    skills TEXT NOT NULL DEFAULT '',
+                    linkedin_url TEXT NOT NULL DEFAULT '',
+                    github_url TEXT NOT NULL DEFAULT '',
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                );
+                """
+            )
             cur.execute("SELECT COUNT(*) AS cnt FROM students;")
             row = cur.fetchone()
             count = int(row["cnt"]) if row else 0
@@ -164,3 +189,188 @@ def create_student(payload: dict[str, Any], seed_path: Path) -> dict[str, Any]:
             created = cur.fetchone()
         conn.commit()
     return dict(created) if created else {"id": student_id, **payload}
+
+
+def _default_profile(user: dict[str, Any], seed_path: Path) -> dict[str, Any]:
+    """Return sensible initial profile defaults for a Staff or Student user."""
+    email = user.get("sub") or user.get("email", "")
+    role = user.get("role", "student")
+    name = user.get("name", "EduPathAI User")
+    if role == "staff":
+        return {
+            "email": email,
+            "role": "staff",
+            "full_name": name,
+            "phone": "",
+            "department": "AI & Data Science",
+            "bio": "Faculty mentor & academic advisor supporting student progression and placement readiness.",
+            "designation": "Assistant Professor & PTG Mentor",
+            "employee_id": "FAC-204",
+            "office_location": "Academic Block B · Room 302",
+            "office_hours": "Mon–Fri · 2:00 PM – 4:00 PM",
+            "prn_reg_no": "",
+            "semester": 1,
+            "division": "",
+            "cgpa": 0.0,
+            "target_role": "",
+            "skills": "",
+            "linkedin_url": "",
+            "github_url": "",
+        }
+    return {
+        "email": email,
+        "role": "student",
+        "full_name": name,
+        "phone": "",
+        "department": "B.E. AI & Data Science",
+        "bio": "Engineering undergraduate focused on machine learning, full-stack systems, and campus placements.",
+        "designation": "",
+        "employee_id": "",
+        "office_location": "",
+        "office_hours": "",
+        "prn_reg_no": "25EN02U009F",
+        "semester": 4,
+        "division": "A",
+        "cgpa": 8.4,
+        "target_role": "AI / ML Engineer",
+        "skills": "python, sql, scikit-learn, git",
+        "linkedin_url": "",
+        "github_url": "",
+    }
+
+
+def _profiles_json_path(seed_path: Path) -> Path:
+    return seed_path.parent / "user_profiles.json"
+
+
+def get_user_profile(user: dict[str, Any], seed_path: Path) -> dict[str, Any]:
+    """Fetch the user's saved profile from Neon PostgreSQL or local JSON fallback."""
+    email = (user.get("sub") or user.get("email", "")).strip().lower()
+    if not is_postgres_enabled():
+        p_path = _profiles_json_path(seed_path)
+        if p_path.exists():
+            profiles = json.loads(p_path.read_text(encoding="utf-8"))
+            if email in profiles:
+                return profiles[email]
+        return _default_profile(user, seed_path)
+
+    ensure_schema_and_seed(seed_path)
+    with _connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT email, role, full_name, phone, department, bio,
+                       designation, employee_id, office_location, office_hours,
+                       prn_reg_no, semester, division, cgpa, target_role,
+                       skills, linkedin_url, github_url
+                FROM user_profiles
+                WHERE email = %s;
+                """,
+                (email,),
+            )
+            row = cur.fetchone()
+            if row:
+                return dict(row)
+    return _default_profile(user, seed_path)
+
+
+def upsert_user_profile(
+    email: str, role: str, payload: dict[str, Any], seed_path: Path
+) -> dict[str, Any]:
+    """Insert or update a user's profile in Neon PostgreSQL or local JSON fallback."""
+    normalized_email = email.strip().lower()
+    record = {
+        "email": normalized_email,
+        "role": role,
+        "full_name": payload.get("full_name", "").strip(),
+        "phone": payload.get("phone", "").strip(),
+        "department": payload.get("department", "").strip(),
+        "bio": payload.get("bio", "").strip(),
+        "designation": payload.get("designation", "").strip(),
+        "employee_id": payload.get("employee_id", "").strip(),
+        "office_location": payload.get("office_location", "").strip(),
+        "office_hours": payload.get("office_hours", "").strip(),
+        "prn_reg_no": payload.get("prn_reg_no", "").strip(),
+        "semester": int(payload.get("semester", 4)),
+        "division": payload.get("division", "").strip(),
+        "cgpa": round(float(payload.get("cgpa", 0.0)), 2),
+        "target_role": payload.get("target_role", "").strip(),
+        "skills": payload.get("skills", "").strip(),
+        "linkedin_url": payload.get("linkedin_url", "").strip(),
+        "github_url": payload.get("github_url", "").strip(),
+    }
+
+    if not is_postgres_enabled():
+        p_path = _profiles_json_path(seed_path)
+        profiles: dict[str, Any] = {}
+        if p_path.exists():
+            profiles = json.loads(p_path.read_text(encoding="utf-8"))
+        profiles[normalized_email] = record
+        p_path.write_text(json.dumps(profiles, indent=2), encoding="utf-8")
+        return record
+
+    ensure_schema_and_seed(seed_path)
+    with _connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO user_profiles (
+                    email, role, full_name, phone, department, bio,
+                    designation, employee_id, office_location, office_hours,
+                    prn_reg_no, semester, division, cgpa, target_role,
+                    skills, linkedin_url, github_url, updated_at
+                )
+                VALUES (
+                    %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s,
+                    %s, %s, %s, NOW()
+                )
+                ON CONFLICT (email) DO UPDATE SET
+                    role = EXCLUDED.role,
+                    full_name = EXCLUDED.full_name,
+                    phone = EXCLUDED.phone,
+                    department = EXCLUDED.department,
+                    bio = EXCLUDED.bio,
+                    designation = EXCLUDED.designation,
+                    employee_id = EXCLUDED.employee_id,
+                    office_location = EXCLUDED.office_location,
+                    office_hours = EXCLUDED.office_hours,
+                    prn_reg_no = EXCLUDED.prn_reg_no,
+                    semester = EXCLUDED.semester,
+                    division = EXCLUDED.division,
+                    cgpa = EXCLUDED.cgpa,
+                    target_role = EXCLUDED.target_role,
+                    skills = EXCLUDED.skills,
+                    linkedin_url = EXCLUDED.linkedin_url,
+                    github_url = EXCLUDED.github_url,
+                    updated_at = NOW()
+                RETURNING email, role, full_name, phone, department, bio,
+                          designation, employee_id, office_location, office_hours,
+                          prn_reg_no, semester, division, cgpa, target_role,
+                          skills, linkedin_url, github_url;
+                """,
+                (
+                    record["email"],
+                    record["role"],
+                    record["full_name"],
+                    record["phone"],
+                    record["department"],
+                    record["bio"],
+                    record["designation"],
+                    record["employee_id"],
+                    record["office_location"],
+                    record["office_hours"],
+                    record["prn_reg_no"],
+                    record["semester"],
+                    record["division"],
+                    record["cgpa"],
+                    record["target_role"],
+                    record["skills"],
+                    record["linkedin_url"],
+                    record["github_url"],
+                ),
+            )
+            saved = cur.fetchone()
+        conn.commit()
+    return dict(saved) if saved else record

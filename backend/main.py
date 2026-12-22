@@ -18,8 +18,10 @@ from auth import UserRole, authenticate_user, create_access_token, require_auth,
 from db import (
     create_student as db_create_student,
     ensure_schema_and_seed,
+    get_user_profile as db_get_user_profile,
     is_postgres_enabled,
     list_students as db_list_students,
+    upsert_user_profile as db_upsert_user_profile,
 )
 from ml_engine import CAREER_PROFILES, DATA_DIR, ml_engine
 
@@ -99,6 +101,25 @@ class LoginRequest(BaseModel):
     portal: UserRole = "staff"
 
 
+class ProfileUpdateRequest(BaseModel):
+    full_name: str = Field(..., min_length=2, max_length=120)
+    phone: str = Field("", max_length=30)
+    department: str = Field("", max_length=120)
+    bio: str = Field("", max_length=500)
+    designation: str = Field("", max_length=120)
+    employee_id: str = Field("", max_length=40)
+    office_location: str = Field("", max_length=120)
+    office_hours: str = Field("", max_length=120)
+    prn_reg_no: str = Field("", max_length=40)
+    semester: int = Field(4, ge=1, le=8)
+    division: str = Field("A", max_length=10)
+    cgpa: float = Field(8.0, ge=0, le=10.0)
+    target_role: str = Field("AI / ML Engineer", max_length=120)
+    skills: str = Field("", max_length=400)
+    linkedin_url: str = Field("", max_length=200)
+    github_url: str = Field("", max_length=200)
+
+
 class InterviewEvaluateRequest(BaseModel):
     role: str = "AI / ML Engineer"
     question_id: str
@@ -129,25 +150,78 @@ def get_model_metrics() -> dict[str, Any]:
     }
 
 
+def _format_profile_subtitle(profile: dict[str, Any]) -> str:
+    if profile.get("role") == "staff":
+        parts = [p for p in [profile.get("designation"), profile.get("department")] if p]
+        return " · ".join(parts) or "Faculty & Advising"
+    parts = [
+        p
+        for p in [
+            profile.get("prn_reg_no"),
+            profile.get("department"),
+            f"Sem {profile['semester']}" if profile.get("semester") else "",
+        ]
+        if p
+    ]
+    return " · ".join(parts) or "Engineering Student"
+
+
 @app.post("/api/auth/login")
 def login(req: LoginRequest) -> dict[str, Any]:
     user = authenticate_user(req.email, req.password, req.portal)
     if not user:
         raise HTTPException(status_code=401, detail="Invalid email or password.")
+    profile = db_get_user_profile(
+        {"sub": user["email"], "name": user["name"], "role": user["role"]},
+        DATA_DIR / "students_cohort.json",
+    )
+    enriched_user = {
+        **user,
+        "name": profile.get("full_name") or user["name"],
+        "subtitle": _format_profile_subtitle(profile),
+    }
     return {
-        "access_token": create_access_token(user),
+        "access_token": create_access_token(enriched_user),
         "token_type": "bearer",
-        "user": user,
+        "user": enriched_user,
     }
 
 
 @app.get("/api/auth/me")
 def get_me(user: dict[str, Any] = Depends(require_auth)) -> dict[str, Any]:
+    profile = db_get_user_profile(user, DATA_DIR / "students_cohort.json")
     return {
         "email": user["sub"],
-        "name": user["name"],
+        "name": profile.get("full_name") or user["name"],
         "role": user["role"],
-        "subtitle": user.get("subtitle", ""),
+        "subtitle": _format_profile_subtitle(profile),
+    }
+
+
+@app.get("/api/profile")
+def get_my_profile(user: dict[str, Any] = Depends(require_auth)) -> dict[str, Any]:
+    return db_get_user_profile(user, DATA_DIR / "students_cohort.json")
+
+
+@app.put("/api/profile")
+def update_my_profile(
+    req: ProfileUpdateRequest,
+    user: dict[str, Any] = Depends(require_auth),
+) -> dict[str, Any]:
+    saved = db_upsert_user_profile(
+        user["sub"],
+        user["role"],
+        req.model_dump(),
+        DATA_DIR / "students_cohort.json",
+    )
+    return {
+        "profile": saved,
+        "user": {
+            "email": saved["email"],
+            "name": saved["full_name"],
+            "role": saved["role"],
+            "subtitle": _format_profile_subtitle(saved),
+        },
     }
 
 

@@ -15,6 +15,7 @@ import {
   PanelLeftOpen,
   ShieldCheck,
   Sparkles,
+  UserCog,
   Users,
 } from "lucide-react";
 import { apiGet, getAuthToken, setAuthToken } from "@/lib/api";
@@ -23,6 +24,7 @@ import AdmissionModule from "@/components/AdmissionModule";
 import StudentsModule, { AuthUser, StudentRecord } from "@/components/StudentsModule";
 import AuthModal, { PortalRole } from "@/components/AuthModal";
 import LoginPage from "@/components/LoginPage";
+import ProfileModal from "@/components/ProfileModal";
 import PerformanceModule from "@/components/PerformanceModule";
 import ResumeModule from "@/components/ResumeModule";
 import CareerModule from "@/components/CareerModule";
@@ -71,6 +73,7 @@ export default function HomePage() {
   const [authChecking, setAuthChecking] = useState(true);
   const [authOpen, setAuthOpen] = useState(false);
   const [authPortal, setAuthPortal] = useState<PortalRole>("staff");
+  const [profileOpen, setProfileOpen] = useState(false);
   const [learningSeed, setLearningSeed] = useState<{ role?: string; skills?: string[] }>({});
   const [backendStatus, setBackendStatus] = useState<"connecting" | "online" | "offline">(
     "connecting"
@@ -325,8 +328,11 @@ export default function HomePage() {
               )}
               {user.role === "staff" ? "Staff" : "Student"}
             </span>
-            <div
-              className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white shadow-xs ${
+            <button
+              type="button"
+              onClick={() => setProfileOpen(true)}
+              title="Edit profile"
+              className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white shadow-xs transition hover:scale-105 active:scale-95 cursor-pointer ${
                 user.role === "staff"
                   ? "bg-gradient-to-br from-[#0037B0] to-[#1D4ED8]"
                   : "bg-gradient-to-br from-[#005750] to-[#006F66]"
@@ -338,7 +344,16 @@ export default function HomePage() {
                 .join("")
                 .slice(0, 2)
                 .toUpperCase()}
-            </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setProfileOpen(true)}
+              title="Edit profile"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#C4C5D7]/60 bg-white/80 px-3 py-1.5 text-xs font-semibold text-[#1E293B] transition hover:bg-white hover:text-[#0F172A] active:scale-[0.98] cursor-pointer"
+            >
+              <UserCog className="h-3.5 w-3.5 text-[#0037B0]" />
+              <span className="hidden sm:inline">Profile</span>
+            </button>
             <button
               type="button"
               onClick={handleLogout}
@@ -391,6 +406,13 @@ export default function HomePage() {
         initialPortal={authPortal}
         onClose={() => setAuthOpen(false)}
         onAuthSuccess={handleAuthSuccess}
+      />
+
+      <ProfileModal
+        open={profileOpen}
+        roles={roles}
+        onClose={() => setProfileOpen(false)}
+        onProfileSaved={(updatedUser) => setUser(updatedUser)}
       />
     </div>
   );
