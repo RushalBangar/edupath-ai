@@ -94,7 +94,7 @@ const NAV_ITEMS: {
     id: "admission",
     label: "Admission Assistant",
     icon: GraduationCap,
-    staffRoles: ["hod"],
+    roles: ["student"],
   },
   { id: "resume", label: "Resume Analyzer", icon: FileSearch, roles: ["student"] },
   { id: "career", label: "Career Engine", icon: Briefcase, roles: ["student"] },

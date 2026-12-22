@@ -109,7 +109,7 @@ const MODULES: {
     desc: "Evaluate university program eligibility, admission probability, and prerequisite gaps.",
     icon: GraduationCap,
     badge: "Admissions",
-    staffRoles: ["hod"],
+    roles: ["student"],
   },
   {
     id: "resume",
